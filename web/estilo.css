@@ -141,9 +141,12 @@ section { padding: 96px max(24px, calc(50vw - var(--ancho) / 2)); }
   background: linear-gradient(#fff, #F4FAFD 20%, #F4FAFD 80%, #fff);
 }
 .como-fijo { position: relative; }
+/* La escena se queda centrada en lo que deja libre la barra de arriba, nunca debajo de ella;
+   en ventanas bajas (portátil al 150 %) el búho encoge para caber entero. */
 .como-escena {
+  --alto-nav: 72px;
   position: sticky;
-  top: calc(50vh - 220px);
+  top: max(calc(var(--alto-nav) + 12px), calc(50vh + var(--alto-nav) / 2 - 220px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -156,7 +159,11 @@ section { padding: 96px max(24px, calc(50vw - var(--ancho) / 2)); }
   letter-spacing: -.02em;
   transition: color .3s;
 }
-.como-buho { width: 260px; aspect-ratio: 200 / 232; margin-top: 20px; }
+.como-buho {
+  width: clamp(120px, calc((100vh - var(--alto-nav) - 140px) * 200 / 232), 260px);
+  aspect-ratio: 200 / 232;
+  margin-top: 20px;
+}
 .paso {
   min-height: 75vh;
   display: flex;
