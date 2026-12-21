@@ -2,6 +2,7 @@
 
 App de bandeja para Windows que te avisa para descansar la vista con la regla
 **20-20-20**: cada 20 minutos, mira algo a más de 6 metros durante 20 segundos.
+Es la pauta habitual de los oftalmólogos; la evidencia es modesta, pero no cuesta nada.
 
 ## Uso
 
@@ -10,17 +11,20 @@ npm install
 npm start
 ```
 
-- Cerrar la ventana no cierra la app: sigue en la bandeja (el búho azul). Para salir, clic derecho en el búho → **Salir**.
+- Vive en la bandeja (el búho azul). **Clic** en el búho abre o cierra el panel; **clic derecho** → **Salir** para cerrarla del todo.
+- **Tamaño**: *Compacta* es un panel pegado al icono de la bandeja que se esconde al hacer clic fuera, como los de Windows. *Pantalla completa* ocupa el monitor. Se cambia en Ajustes o con el botón de las cuatro esquinas.
+- **Ulu se va llenando** mientras se acerca el descanso: azul claro recién descansado, azul a media cuenta y, en el último tramo, lila y luego coral. En pausa se pone gris.
+- **El aviso** empieza con 5 s de preparación. Durante el descanso, si el sonido está activado, no muestra cuenta atrás: puedes apartar la vista y un «ding» de tres notas te avisa al acabar. **+5 min** lo pospone y **Saltar** (o `Esc`) lo descarta; el primer segundo y medio ignora los clics, por si estabas haciendo clic justo cuando apareció.
+- **No molestar** (activo por defecto): si estás con algo a pantalla completa (vídeo, juego, presentación) o con el micrófono en uso (una llamada), el aviso espera y vuelve a mirar cada minuto.
+- **Recordar parpadear** (activo por defecto): cada 4 minutos Ulu parpadea dos veces en la bandeja.
+- **Detectar si me voy**: 5 min sin tocar ratón ni teclado, o bloquear o suspender el PC, reinicia la cuenta.
+- **La semana**: barritas de los últimos 7 días (azul = hechos, gris = saltados). Si en una semana saltas al menos el 40 % de 6 o más descansos, te propone un intervalo más largo; si dices que no, no insiste en 7 días.
 - **Abrir con Windows** (activo por defecto) la arranca al iniciar sesión, oculta en la bandeja.
-- **Detectar si me voy**: si no tocas ratón ni teclado durante 5 min, o bloqueas o suspendes el PC, la cuenta vuelve a empezar.
-- El aviso empieza con **5 s de preparación** para que llegues a la ventana y después cuenta el descanso.
-- En el aviso: **+5 min** lo pospone y **Saltar** (o `Esc`) lo descarta. Durante el primer segundo y medio ignora los clics, para que no lo saltes sin querer si estabas haciendo clic justo cuando apareció.
-- **Tamaño**: *Móvil* (ventana estrecha) o *Pantalla completa*. Se cambia en Ajustes o con el botón de las cuatro esquinas en la barra. En pantalla completa, el aviso tapa todo el monitor donde está el ratón, barra de tareas incluida.
 
-Los ajustes y las estadísticas del día se guardan en `%APPDATA%\Descansa la Vista`.
+Los ajustes y las estadísticas (60 días) se guardan en `%APPDATA%\Descansa la Vista`.
 
 ## Desarrollo
 
-- `npm test`: tests del temporizador y del saneado de ajustes.
-- `VISTA_CAPTURA=<carpeta>`: recorre todas las pantallas, guarda un PNG de cada una y se cierra (usa datos temporales y no toca el arranque con Windows).
+- `npm test`: temporizador, ajustes, historial, sugerencias, «no molestar» y dibujo del búho.
+- `VISTA_CAPTURA=<carpeta>`: recorre todas las pantallas con una semana de datos de ejemplo, guarda un PNG de cada una y se cierra (usa datos temporales y no toca el arranque con Windows). Con `VISTA_CAPTURA_SALTOS=1` los datos tienen muchos saltados, para ver la sugerencia.
 - Si lanzas Electron desde la terminal de VS Code, quita antes `ELECTRON_RUN_AS_NODE`, que la mete VS Code y hace que Electron arranque como Node.

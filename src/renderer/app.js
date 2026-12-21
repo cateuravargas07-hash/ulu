@@ -10,8 +10,11 @@ const DISFRACES = [
   { icono: 'taza', buho: { rayas: ['#FBE3B5', '#F2B045', '#F59AB0', '#A98BDB', '#6BBBD8'] } },
 ];
 
+const INICIALES = ['D', 'L', 'M', 'X', 'J', 'V', 'S']; // por getDay(): domingo = 0
+
 let ultimoEstado = null;
 let rotacion = null;
+let firmaSemana = '';
 
 function irA(id) {
   for (const p of document.querySelectorAll('.pantalla')) p.classList.toggle('activa', p.id === id);
@@ -52,22 +55,59 @@ function formatear(ms) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
 function pintarEstado(e) {
   ultimoEstado = e;
+  const esperando = Boolean(e.esperando) && !e.pausado && !e.enDescanso;
   document.body.classList.toggle('pausado', e.pausado);
   document.body.classList.toggle('completa', e.ajustes.tamano === 'completa');
-  $('#tiempo').textContent = formatear(e.restanteMs);
+  // Esperando = el descanso ya toca; el minuto que falta es solo cuándo se vuelve a mirar.
+  $('#tiempo').textContent = esperando ? '00:00' : formatear(e.restanteMs);
+  $('#tiempo').classList.toggle('esperando', esperando);
   $('#etiqueta-estado').textContent =
     e.enDescanso ? 'Descansando la vista…'
     : e.pausado ? 'En pausa'
+    : esperando ? `Te espero: estás en ${e.esperando}`
     : e.inactivo ? 'Te has ido, eso cuenta como descanso'
     : 'Próximo descanso en';
   $('#btn-pausa').textContent = e.pausado ? 'Reanudar' : 'Pausar';
   $('#btn-descansar').disabled = e.enDescanso;
-  $('#stat-hechos').textContent = e.stats.hechos;
-  $('#stat-hechos-texto').textContent = e.stats.hechos === 1 ? 'descanso' : 'descansos';
-  $('#stat-intervalo').textContent = e.ajustes.intervaloMin;
-  Buho.ponerNivel($('#inicio-buho'), e.progreso);
+  const nivel = esperando ? 1 : e.progreso;
+  Buho.ponerNivel($('#inicio-buho'), nivel, Buho.color(nivel));
+  pintarSemana(e.stats);
+}
+
+/** Barritas de la semana, o la sugerencia de intervalo si saltas demasiados. */
+function pintarSemana(stats) {
+  const firma = JSON.stringify([stats.semana, stats.sugerencia]);
+  if (firma === firmaSemana) return; // llega cada segundo: solo se repinta si cambia
+  firmaSemana = firma;
+
+  const sug = stats.sugerencia;
+  $('#sugerencia').hidden = !sug;
+  $('#semana').hidden = Boolean(sug);
+  if (sug) {
+    const tiempo = sug.intervaloMin === 60 ? '1 h' : `${sug.intervaloMin} min`;
+    $('#sugerencia-texto').innerHTML =
+      `Esta semana has saltado <b>${sug.saltados} de ${sug.total}</b> descansos. ¿Probamos cada <b>${tiempo}</b>?`;
+    return;
+  }
+
+  const tope = Math.max(4, ...stats.semana.map((d) => d.hechos + d.saltados));
+  const ultimo = stats.semana.length - 1;
+  $('#semana-barras').innerHTML = stats.semana.map((d, i) => {
+    const dia = new Date(`${d.fecha}T12:00:00`).getDay();
+    return `<div class="dia${i === ultimo ? ' hoy' : ''}" title="${d.fecha}: ${d.hechos} hechos, ${d.saltados} saltados">
+      <div class="dia-barra"><i class="hechos" data-n="${d.hechos}"></i><i class="saltados" data-n="${d.saltados}"></i></div>
+      <span>${INICIALES[dia]}</span></div>`;
+  }).join('');
+  // La CSP no deja escribir style="" en el HTML; por el CSSOM sí.
+  for (const i of document.querySelectorAll('.dia-barra i')) i.style.height = `${(Number(i.dataset.n) / tope) * 100}%`;
+  const hechos = stats.semana.reduce((s, d) => s + d.hechos, 0);
+  const saltados = stats.semana.reduce((s, d) => s + d.saltados, 0);
+  $('#semana-resumen').innerHTML =
+    `Hoy <b>${stats.hechos}</b> · Semana <b>${plural(hechos, 'hecho', 'hechos')}</b>, ${plural(saltados, 'saltado', 'saltados')}`;
 }
 
 // ---------- Ajustes ----------
@@ -114,6 +154,8 @@ $('#btn-empezar').addEventListener('click', () => {
   irA('inicio');
 });
 $('#btn-descansar').addEventListener('click', () => vista.accion('descansar'));
+$('#btn-sug-si').addEventListener('click', () => vista.accion('aceptarSugerencia'));
+$('#btn-sug-no').addEventListener('click', () => vista.accion('descartarSugerencia'));
 $('#btn-pausa').addEventListener('click', () => vista.accion(ultimoEstado?.pausado ? 'reanudar' : 'pausar'));
 $('#btn-ajustes').addEventListener('click', () => irA(document.body.dataset.pantalla === 'ajustes' ? 'inicio' : 'ajustes'));
 $('#btn-listo').addEventListener('click', () => irA('inicio'));
@@ -126,7 +168,7 @@ document.addEventListener('keydown', (ev) => {
 (async () => {
   document.body.dataset.pantalla = 'splash';
   $('#splash-buho').innerHTML = Buho.svg({ rayas: RAYAS_LOGO });
-  $('#inicio-buho').innerHTML = Buho.svg({ progreso: 0, color: '#5BB5D9' });
+  $('#inicio-buho').innerHTML = Buho.svg({ progreso: 0, color: Buho.color(0) });
 
   const estado = await vista.pedirEstado();
   pintarEstado(estado);

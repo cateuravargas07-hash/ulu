@@ -78,7 +78,7 @@ function preparar() {
   $('#icono').innerHTML = Buho.icono('gafas');
   $('#titulo').textContent = 'Prepárate';
   $('#consejo').textContent = 'Ve hacia una ventana o busca algo lejano.';
-  $('#escena').innerHTML = Buho.svg({ progreso: 1, color: '#5BB5D9' });
+  $('#escena').innerHTML = Buho.svg({ progreso: 1, color: Buho.color(1) });
   $('#barra').classList.add('preparando');
   $('#sufijo').hidden = true;
   ding([523.25]);
@@ -90,16 +90,20 @@ function empezar() {
   $('#icono').innerHTML = Buho.icono('ojo');
   $('#titulo').textContent = 'Mira algo lejos';
   cambiarConsejo(CONSEJOS[0]);
-  $('#escena').innerHTML = Buho.svg({ progreso: 1, ojos: 'mirando', color: '#5BB5D9' });
+  $('#escena').innerHTML = Buho.svg({ progreso: 1, ojos: 'mirando', color: Buho.color(1) });
   $('#barra').classList.remove('preparando');
   $('#prefijo').hidden = true;
   $('#sufijo').hidden = false;
+  // Con sonido no hace falta mirar la cuenta: se esconde para no tentar.
+  document.body.classList.toggle('sin-mirar', SONIDO);
+  $('#aviso-sonido').hidden = !SONIDO;
   ding([659.25, 987.77]);
 
   let consejo = 0;
   cuentaAtras('descanso', DURACION_MS, (p, pasado) => {
-    // El búho se "vacía": los ojos se van recuperando.
-    Buho.ponerNivel($('#escena'), 1 - p);
+    // El búho se "vacía" y vuelve al azul: los ojos se van recuperando.
+    Buho.ponerNivel($('#escena'), 1 - p, Buho.color(1 - p));
+    if (SONIDO) return; // consejos fijos: un texto que cambia invita a mirar
     const toca = Math.floor(pasado / 7000) % CONSEJOS.length;
     if (toca !== consejo) {
       consejo = toca;
@@ -110,7 +114,8 @@ function empezar() {
 
 function terminar() {
   fase = 'fin';
-  ding([783.99, 1046.5]);
+  document.body.classList.remove('sin-mirar');
+  ding([659.25, 783.99, 1046.5]); // tres notas: más fácil de reconocer sin mirar
   $('#icono').innerHTML = Buho.icono('luna');
   $('#titulo').textContent = '¡Ojos como nuevos!';
   cambiarConsejo('Buen trabajo. Te vuelvo a avisar en un rato.');

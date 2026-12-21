@@ -66,5 +66,18 @@ body.completa .barra-progreso { height: 14px; }
 .acciones { display: flex; justify-content: center; gap: 4px; }
 .acciones .secundario { margin: 8px 0 0; }
 
+/* Con sonido, durante el descanso no hay números que mirar: el "ding" marca el final. */
+.aviso-sonido {
+  margin: 6px 10px 2px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--tinta-suave);
+}
+body.sin-mirar .segundos,
+body.sin-mirar .barra-progreso { display: none; }
+body.completa .aviso-sonido { font-size: 20px; }
+
 .fin { padding-top: 8px; }
 .fin[hidden] { display: none; }

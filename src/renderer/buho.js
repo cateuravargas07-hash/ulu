@@ -3,12 +3,28 @@
 // Mascota "Ulu": un búho cuyo cuerpo se va llenando de color (como un vaso)
 // según se acerca el descanso. Devuelve SVG como texto para poder reutilizarlo
 // en la ventana principal, la bienvenida y el aviso de descanso.
-(() => {
+const Buho = (() => {
   const CUERPO = 'M48 62 L40 16 L80 42 Q100 36 120 42 L160 16 L152 62 Q178 92 176 132 Q172 196 100 204 Q28 196 24 132 Q22 92 48 62 Z';
   const ARRIBA = 16;
   const ABAJO = 204;
   const OLA = 'M-200 0 Q-175 -9 -150 0 T-100 0 T-50 0 T0 0 T50 0 T100 0 T150 0 T200 0 T250 0 T300 0 T350 0 T400 0 V260 H-200 Z';
+  const FONDO = '#E3F3FA'; // cuerpo "vacío": azul muy claro, para no confundirlo con la pausa (gris)
   let contador = 0;
+
+  // El relleno es azul mientras queda tiempo y en el último tramo pasa a coral
+  // por el lila de la app: azul y amarillo mezclados en línea recta dan un verde turbio.
+  // Coral y no ámbar: el ámbar es el color del pico y las patas, y se perderían.
+  const PARADAS = [[0x5b, 0xb5, 0xd9], [0xa9, 0x8b, 0xdb], [0xef, 0x7f, 0x6a]]; // azul, lila, coral
+  const EMPIEZA_CAMBIO = 0.7;
+
+  /** Color del relleno según el progreso 0..1. */
+  function color(progreso) {
+    const t = Math.min(1, Math.max(0, (progreso - EMPIEZA_CAMBIO) / (1 - EMPIEZA_CAMBIO)));
+    const tramo = Math.min(PARADAS.length - 2, Math.floor(t * (PARADAS.length - 1)));
+    const local = t * (PARADAS.length - 1) - tramo;
+    const [de, a] = [PARADAS[tramo], PARADAS[tramo + 1]];
+    return `#${de.map((c, i) => Math.round(c + (a[i] - c) * local).toString(16).padStart(2, '0')).join('')}`;
+  }
 
   function aclarar(hex, cantidad) {
     const n = Number.parseInt(hex.slice(1), 16);
@@ -34,9 +50,13 @@
     return `translate(0 ${(ABAJO + 12 - p * (ABAJO - ARRIBA + 18)).toFixed(1)})`;
   }
 
-  /** Cambia el nivel de un búho ya pintado sin reiniciar sus animaciones. */
-  function ponerNivel(contenedor, progreso) {
+  /** Cambia el nivel (y si se pide, el color) de un búho ya pintado sin reiniciar sus animaciones. */
+  function ponerNivel(contenedor, progreso, nuevoColor) {
     for (const g of contenedor.querySelectorAll('.nivel')) g.setAttribute('transform', transformNivel(progreso));
+    if (!nuevoColor) return;
+    for (const ola of contenedor.querySelectorAll('.ola')) {
+      ola.setAttribute('fill', ola.classList.contains('ola-lenta') ? aclarar(nuevoColor, 0.45) : nuevoColor);
+    }
   }
 
   function ojos(modo) {
@@ -76,7 +96,7 @@
   <ellipse cx="78" cy="208" rx="15" ry="8" fill="#F2B045"/>
   <ellipse cx="122" cy="208" rx="15" ry="8" fill="#F2B045"/>
   <g clip-path="url(#${id})">
-    <rect width="200" height="232" fill="#EEF0F2"/>
+    <rect width="200" height="232" fill="${FONDO}"/>
     ${relleno({ ...o, color })}
     <ellipse cx="22" cy="146" rx="20" ry="42" fill="#000" opacity=".05" transform="rotate(12 22 146)"/>
     <ellipse cx="178" cy="146" rx="20" ry="42" fill="#000" opacity=".05" transform="rotate(-12 178 146)"/>
@@ -106,5 +126,7 @@
       <circle cx="14" cy="14" r="3" fill="#7DD3F0"/><circle cx="54" cy="16" r="2" fill="#F7A8B8"/></svg>`,
   };
 
-  window.Buho = { svg, ponerNivel, icono: (nombre) => ICONOS[nombre] ?? '' };
+  return { svg, ponerNivel, color, icono: (nombre) => ICONOS[nombre] ?? '' };
 })();
+
+if (typeof module !== 'undefined') module.exports = Buho; // para los tests en Node

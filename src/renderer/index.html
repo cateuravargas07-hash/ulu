@@ -13,7 +13,7 @@
       <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
     </button>
     <span class="arrastre"></span>
-    <button class="boton-barra" id="btn-tamano" title="Cambiar tamaño" aria-label="Cambiar entre móvil y pantalla completa">
+    <button class="boton-barra" id="btn-tamano" title="Cambiar tamaño" aria-label="Cambiar entre compacta y pantalla completa">
       <svg class="si-movil" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       <svg class="si-completa" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
     </button>
@@ -38,6 +38,7 @@
     <div class="escena" id="bienvenida-buho"></div>
     <p class="subtitulo">Cada <b>20 minutos</b> te aviso para mirar algo lejos durante <b>20 segundos</b>.</p>
     <button class="pildora" id="btn-empezar">Empezar</button>
+    <p class="nota">Vivo en la bandeja, junto al reloj: haz clic en el búho para abrirme.</p>
   </section>
 
   <!-- Inicio -->
@@ -45,9 +46,16 @@
     <p class="etiqueta" id="etiqueta-estado">Próximo descanso en</p>
     <p class="tiempo" id="tiempo">20:00</p>
     <div class="escena escena-grande" id="inicio-buho"></div>
-    <div class="chips-stats">
-      <span class="chip-stat"><b id="stat-hechos">0</b> <span id="stat-hechos-texto">descansos</span> hoy</span>
-      <span class="chip-stat">cada <b id="stat-intervalo">20</b> min</span>
+    <div class="semana" id="semana">
+      <div class="semana-barras" id="semana-barras" aria-hidden="true"></div>
+      <p class="semana-resumen" id="semana-resumen"></p>
+    </div>
+    <div class="sugerencia" id="sugerencia" hidden>
+      <p id="sugerencia-texto"></p>
+      <div class="sugerencia-botones">
+        <button id="btn-sug-si">Vale</button>
+        <button id="btn-sug-no">No, gracias</button>
+      </div>
     </div>
     <button class="pildora" id="btn-descansar">Descansar ahora</button>
     <button class="secundario" id="btn-pausa">Pausar</button>
@@ -56,42 +64,51 @@
   <!-- Ajustes -->
   <section class="pantalla" id="ajustes">
     <h1 class="titulo titulo-ajustes">Ajustes</h1>
+    <div class="ajustes-lista">
+      <h2 class="seccion">Avisarme cada</h2>
+      <div class="chips" data-ajuste="intervaloMin">
+        <button data-valor="15">15 min</button>
+        <button data-valor="20">20 min<i>ideal</i></button>
+        <button data-valor="30">30 min</button>
+        <button data-valor="45">45 min</button>
+        <button data-valor="60">1 h</button>
+      </div>
 
-    <h2 class="seccion">Avisarme cada</h2>
-    <div class="chips" data-ajuste="intervaloMin">
-      <button data-valor="15">15 min</button>
-      <button data-valor="20">20 min<i>ideal</i></button>
-      <button data-valor="30">30 min</button>
-      <button data-valor="45">45 min</button>
-      <button data-valor="60">1 h</button>
-    </div>
+      <h2 class="seccion">Cuánto dura el descanso</h2>
+      <div class="chips" data-ajuste="descansoS">
+        <button data-valor="20">20 s</button>
+        <button data-valor="40">40 s</button>
+        <button data-valor="60">1 min</button>
+      </div>
 
-    <h2 class="seccion">Cuánto dura el descanso</h2>
-    <div class="chips" data-ajuste="descansoS">
-      <button data-valor="20">20 s</button>
-      <button data-valor="40">40 s</button>
-      <button data-valor="60">1 min</button>
-    </div>
+      <h2 class="seccion">Tamaño</h2>
+      <div class="chips" data-ajuste="tamano">
+        <button data-valor="movil">Compacta</button>
+        <button data-valor="completa">Pantalla completa</button>
+      </div>
 
-    <h2 class="seccion">Tamaño</h2>
-    <div class="chips" data-ajuste="tamano">
-      <button data-valor="movil">Móvil</button>
-      <button data-valor="completa">Pantalla completa</button>
-    </div>
-
-    <div class="opciones">
-      <label class="opcion">
-        <span><b>Sonido suave</b><small>Un "ding" al empezar y al acabar</small></span>
-        <input type="checkbox" data-ajuste="sonido"><i class="interruptor"></i>
-      </label>
-      <label class="opcion">
-        <span><b>Abrir con Windows</b><small>Se queda en la bandeja, sin ventanas</small></span>
-        <input type="checkbox" data-ajuste="iniciarConWindows"><i class="interruptor"></i>
-      </label>
-      <label class="opcion">
-        <span><b>Detectar si me voy</b><small>5 min sin usar el PC cuenta como descanso</small></span>
-        <input type="checkbox" data-ajuste="detectarInactividad"><i class="interruptor"></i>
-      </label>
+      <div class="opciones">
+        <label class="opcion">
+          <span><b>Sonido suave</b><small>Un «ding» al empezar y al acabar</small></span>
+          <input type="checkbox" data-ajuste="sonido"><i class="interruptor"></i>
+        </label>
+        <label class="opcion">
+          <span><b>Abrir con Windows</b><small>Se queda en la bandeja, sin ventanas</small></span>
+          <input type="checkbox" data-ajuste="iniciarConWindows"><i class="interruptor"></i>
+        </label>
+        <label class="opcion">
+          <span><b>Detectar si me voy</b><small>5 min sin usar el PC cuenta como descanso</small></span>
+          <input type="checkbox" data-ajuste="detectarInactividad"><i class="interruptor"></i>
+        </label>
+        <label class="opcion">
+          <span><b>No molestar</b><small>Con pantalla completa, juegos o llamadas, espero a que acabes</small></span>
+          <input type="checkbox" data-ajuste="noMolestar"><i class="interruptor"></i>
+        </label>
+        <label class="opcion">
+          <span><b>Recordar parpadear</b><small>Ulu parpadea en la bandeja cada pocos minutos</small></span>
+          <input type="checkbox" data-ajuste="recordarParpadeo"><i class="interruptor"></i>
+        </label>
+      </div>
     </div>
 
     <button class="pildora" id="btn-listo">Listo</button>
