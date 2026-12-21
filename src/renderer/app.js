@@ -72,6 +72,7 @@ function pintarEstado(e) {
     : e.inactivo ? 'Te has ido, eso cuenta como descanso'
     : 'Próximo descanso en';
   $('#btn-pausa').textContent = e.pausado ? 'Reanudar' : 'Pausar';
+  $('#version').textContent = e.version ?? '';
   $('#btn-descansar').disabled = e.enDescanso;
   const nivel = esperando ? 1 : e.progreso;
   Buho.ponerNivel($('#inicio-buho'), nivel, Buho.color(nivel));

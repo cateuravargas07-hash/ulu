@@ -251,7 +251,15 @@ body.pausado #inicio-buho .buho { filter: grayscale(1) opacity(.55); }
 .opcion input:checked + .interruptor { background: var(--azul); }
 .opcion input:checked + .interruptor::after { transform: translateX(20px); }
 .opcion input:focus-visible + .interruptor { outline: 3px solid var(--azul); outline-offset: 2px; }
-#ajustes .pildora { flex: none; margin-top: 12px; }
+#ajustes .pildora { flex: none; margin-top: 10px; }
+.creditos {
+  flex: none;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #A6ADB9;
+}
 
 /* ---------- Pantalla completa: misma columna, centrada y más grande ---------- */
 

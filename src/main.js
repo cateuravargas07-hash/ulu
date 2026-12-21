@@ -138,6 +138,7 @@ function estado() {
     inactivo,
     esperando,
     enDescanso: Boolean(ventanaDescanso),
+    version: app.getVersion(),
     ajustes: almacen.ajustes(),
     stats: almacen.stats(),
   };

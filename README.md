@@ -34,6 +34,12 @@ Para desinstalarla: Configuración → Aplicaciones → Ulu → Desinstalar. Tus
 
 Los ajustes y las estadísticas (60 días) se guardan en `%APPDATA%\Ulu`. Si vienes de cuando la app se llamaba «Descansa la Vista», la primera vez copia tus ajustes y estadísticas de la carpeta antigua (que no se toca) y quita su arranque con Windows.
 
+## Créditos
+
+- [Electron](https://www.electronjs.org) (licencia MIT), que lleva dentro [Chromium](https://www.chromium.org) y [Node.js](https://nodejs.org). Sus licencias van en la carpeta de instalación: `LICENSE.electron.txt` y `LICENSES.chromium.html`.
+- La fuente [Nunito](https://github.com/googlefonts/nunito), de The Nunito Project Authors (SIL Open Font License 1.1), vía [Fontsource](https://fontsource.org).
+- El instalador lo construye [electron-builder](https://www.electron.build) con [NSIS](https://nsis.sourceforge.io).
+
 ## Desarrollo
 
 ```
