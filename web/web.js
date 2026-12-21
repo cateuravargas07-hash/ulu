@@ -93,7 +93,7 @@ const esLinux = SISTEMA === 'linux' && !/android/i.test(navigator.userAgent);
 // Los archivos de cada versión se llaman siempre igual: así .../releases/latest/download/<nombre> no caduca.
 const ARCHIVOS = { setup: 'Ulu-Setup.exe', portable: 'Ulu-Portable.zip', linux: 'Ulu-Linux-x86_64.AppImage' };
 // Repositorio de GitHub donde se publican las versiones ("usuario/repo"), o null mientras no exista.
-const REPO = null;
+const REPO = 'cateuravargas07-hash/ulu';
 // Sin repositorio (demo local, npm run web) se descarga lo último de `npm run empaquetar`, servido en /descargas/.
 const BASE = REPO ? `https://github.com/${REPO}/releases/latest/download/` : '/descargas/';
 
