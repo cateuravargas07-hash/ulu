@@ -1,0 +1,108 @@
+@font-face {
+  font-family: 'Nunito';
+  src: url('../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: block;
+}
+
+:root {
+  --tinta: #2F3746;
+  --tinta-suave: #8A93A3;
+  --boton: #373F4E;
+  --boton-hover: #2A313D;
+  --fondo: #ffffff;
+  --gris: #EEF0F2;
+  --azul: #5BB5D9;
+  --azul-claro: #E3F3FA;
+  --amarillo: #F2B045;
+  --rosa: #F07C95;
+  --lila: #A98BDB;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100%;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
+  color: var(--tinta);
+  background: var(--fondo);
+  user-select: none;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+
+/* ---------- Botones ---------- */
+
+.pildora {
+  display: block;
+  width: 100%;
+  padding: 20px 24px;
+  border-radius: 999px;
+  background: var(--boton);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  transition: background .15s, transform .1s;
+}
+.pildora:hover { background: var(--boton-hover); }
+.pildora:active { transform: scale(.97); }
+
+.secundario {
+  display: block;
+  margin: 14px auto 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: var(--tinta-suave);
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.secundario:hover { color: var(--tinta); background: var(--gris); }
+
+.titulo {
+  text-align: center;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.1;
+}
+
+/* ---------- Mascota ---------- */
+
+/* La escena ocupa el hueco libre y el SVG se encaja dentro sin empujar nada. */
+.escena { flex: 1; min-height: 0; position: relative; }
+.escena > .buho { position: absolute; inset: 0; }
+.buho { display: block; width: 100%; height: 100%; overflow: visible; }
+.buho .ola { animation: ola 3s linear infinite; }
+.buho .ola-lenta { animation-duration: 5s; animation-direction: reverse; }
+.buho .ojo { transform-box: fill-box; transform-origin: center; animation: parpadeo 5s infinite; }
+.buho .ojo + .ojo { animation-delay: .04s; }
+.buho.mirando .pupila { animation: mirar-lejos 6s ease-in-out infinite; }
+
+@keyframes ola { from { transform: translateX(0); } to { transform: translateX(100px); } }
+@keyframes parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+@keyframes mirar-lejos {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-9px, -6px); }
+  50% { transform: translate(-1px, -9px); }
+  75% { transform: translate(8px, -5px); }
+}
+
+.icono-titulo { width: 64px; height: 64px; margin: 0 auto 10px; }
+.icono-titulo svg { width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, .buho * { animation: none !important; transition: none !important; }
+}

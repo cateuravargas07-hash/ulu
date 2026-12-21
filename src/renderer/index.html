@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:">
+  <title>Descansa la Vista</title>
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="barra">
+    <button class="boton-barra" id="btn-ajustes" title="Ajustes" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+    </button>
+    <span class="arrastre"></span>
+    <button class="boton-barra" id="btn-tamano" title="Cambiar tamaño" aria-label="Cambiar entre móvil y pantalla completa">
+      <svg class="si-movil" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg class="si-completa" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
+    <button class="boton-barra" data-accion="minimizar" title="Minimizar" aria-label="Minimizar">
+      <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+    </button>
+    <button class="boton-barra" data-accion="ocultar" title="Cerrar (sigue en la bandeja)" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>
+    </button>
+  </header>
+
+  <!-- Pantalla de carga -->
+  <section class="pantalla activa" id="splash">
+    <div class="splash-logo" id="splash-buho"></div>
+    <p class="splash-texto"><span>Hecho con cariño</span><span>para tus ojos</span></p>
+  </section>
+
+  <!-- Bienvenida (solo la primera vez) -->
+  <section class="pantalla" id="bienvenida">
+    <div class="icono-titulo" id="bienvenida-icono"></div>
+    <h1 class="titulo">Cuida tu vista</h1>
+    <div class="escena" id="bienvenida-buho"></div>
+    <p class="subtitulo">Cada <b>20 minutos</b> te aviso para mirar algo lejos durante <b>20 segundos</b>.</p>
+    <button class="pildora" id="btn-empezar">Empezar</button>
+  </section>
+
+  <!-- Inicio -->
+  <section class="pantalla" id="inicio">
+    <p class="etiqueta" id="etiqueta-estado">Próximo descanso en</p>
+    <p class="tiempo" id="tiempo">20:00</p>
+    <div class="escena escena-grande" id="inicio-buho"></div>
+    <div class="chips-stats">
+      <span class="chip-stat"><b id="stat-hechos">0</b> <span id="stat-hechos-texto">descansos</span> hoy</span>
+      <span class="chip-stat">cada <b id="stat-intervalo">20</b> min</span>
+    </div>
+    <button class="pildora" id="btn-descansar">Descansar ahora</button>
+    <button class="secundario" id="btn-pausa">Pausar</button>
+  </section>
+
+  <!-- Ajustes -->
+  <section class="pantalla" id="ajustes">
+    <h1 class="titulo titulo-ajustes">Ajustes</h1>
+
+    <h2 class="seccion">Avisarme cada</h2>
+    <div class="chips" data-ajuste="intervaloMin">
+      <button data-valor="15">15 min</button>
+      <button data-valor="20">20 min<i>ideal</i></button>
+      <button data-valor="30">30 min</button>
+      <button data-valor="45">45 min</button>
+      <button data-valor="60">1 h</button>
+    </div>
+
+    <h2 class="seccion">Cuánto dura el descanso</h2>
+    <div class="chips" data-ajuste="descansoS">
+      <button data-valor="20">20 s</button>
+      <button data-valor="40">40 s</button>
+      <button data-valor="60">1 min</button>
+    </div>
+
+    <h2 class="seccion">Tamaño</h2>
+    <div class="chips" data-ajuste="tamano">
+      <button data-valor="movil">Móvil</button>
+      <button data-valor="completa">Pantalla completa</button>
+    </div>
+
+    <div class="opciones">
+      <label class="opcion">
+        <span><b>Sonido suave</b><small>Un "ding" al empezar y al acabar</small></span>
+        <input type="checkbox" data-ajuste="sonido"><i class="interruptor"></i>
+      </label>
+      <label class="opcion">
+        <span><b>Abrir con Windows</b><small>Se queda en la bandeja, sin ventanas</small></span>
+        <input type="checkbox" data-ajuste="iniciarConWindows"><i class="interruptor"></i>
+      </label>
+      <label class="opcion">
+        <span><b>Detectar si me voy</b><small>5 min sin usar el PC cuenta como descanso</small></span>
+        <input type="checkbox" data-ajuste="detectarInactividad"><i class="interruptor"></i>
+      </label>
+    </div>
+
+    <button class="pildora" id="btn-listo">Listo</button>
+  </section>
+
+  <script src="buho.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

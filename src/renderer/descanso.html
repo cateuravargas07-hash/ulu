@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:">
+  <title>Descansa la vista</title>
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="descanso.css">
+</head>
+<body>
+  <main class="tarjeta" id="tarjeta">
+    <div class="icono-titulo" id="icono"></div>
+    <h1 class="titulo" id="titulo">Prepárate</h1>
+    <p class="consejo" id="consejo"></p>
+    <div class="escena" id="escena"></div>
+
+    <div class="cuenta" id="cuenta">
+      <p class="segundos"><span id="prefijo">Empezamos en</span> <b id="segundos">5</b> <span id="sufijo">s</span></p>
+      <div class="barra-progreso" id="barra"><i id="progreso"></i></div>
+      <div class="acciones">
+        <button class="secundario" id="btn-posponer">+5 min</button>
+        <button class="secundario" id="btn-saltar">Saltar</button>
+      </div>
+    </div>
+
+    <div class="fin" id="fin" hidden>
+      <button class="pildora" id="btn-volver">Volver</button>
+    </div>
+  </main>
+
+  <script src="buho.js"></script>
+  <script src="descanso.js"></script>
+</body>
+</html>
