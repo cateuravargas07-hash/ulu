@@ -65,7 +65,8 @@ const huellaDe = (archivo) => crypto.createHash('sha256').update(fs.readFileSync
 
 /** La sección de CHANGELOG.md de esta versión (sin su título), o error si no existe: no se publica sin notas. */
 function notasDeVersion(version) {
-  const texto = fs.readFileSync(CHANGELOG, 'utf8');
+  // Sin \r: en GitHub Actions (Windows) git saca los textos con saltos de línea CRLF.
+  const texto = fs.readFileSync(CHANGELOG, 'utf8').replace(/\r\n/g, '\n');
   const inicio = texto.indexOf(`## ${version}\n`);
   if (inicio < 0) throw new Error(`CHANGELOG.md no tiene la sección "## ${version}"`);
   const cuerpo = texto.slice(inicio).split('\n').slice(1).join('\n');
