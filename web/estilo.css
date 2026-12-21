@@ -209,16 +209,17 @@ section { padding: 96px max(24px, calc(50vw - var(--ancho) / 2)); }
 .seccion-sub { max-width: 34em; margin: 12px auto 0; text-align: center; font-size: 19px; color: var(--tinta-suave); font-weight: 600; }
 .rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 48px; }
 .funcion { padding: 26px 22px; border-radius: 26px; background: #F6F8FA; }
-.funcion-emoji {
+.funcion-icono {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 56px;
+  height: 56px;
+  padding: 6px;
+  border-radius: 18px;
   background: #fff;
-  font-size: 26px;
   box-shadow: 0 2px 8px rgba(47, 55, 70, .06);
 }
+.funcion-icono svg, .privada-candado svg { width: 100%; height: 100%; display: block; }
 .funcion h3 { margin-top: 16px; font-size: 20px; font-weight: 900; }
 .funcion p { margin-top: 6px; color: var(--tinta-suave); font-weight: 600; font-size: 16px; }
 
@@ -251,7 +252,7 @@ section { padding: 96px max(24px, calc(50vw - var(--ancho) / 2)); }
   background: var(--azul-claro);
   color: var(--azul-oscuro);
 }
-.privada-candado { font-size: 48px; }
+.privada-candado { flex: none; width: 72px; height: 72px; }
 .privada h2 { font-size: 28px; font-weight: 900; }
 .privada p { margin-top: 6px; max-width: 40em; font-weight: 600; font-size: 17px; }
 

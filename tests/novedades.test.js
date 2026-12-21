@@ -98,7 +98,7 @@ test('el SVG del búho se genera en todas sus variantes', () => {
     assert.doesNotMatch(svg, /undefined|NaN/);
   }
   assert.match(Buho.svg({}), /#E3F3FA/); // cuerpo vacío en azul claro, no gris
-  for (const nombre of ['ojo', 'gafas', 'taza', 'luna']) assert.match(Buho.icono(nombre), /<svg/);
+  for (const nombre of ['ojo', 'gafas', 'taza', 'luna', 'noMolestar', 'parpadeo', 'semana', 'ausente', 'candado']) assert.match(Buho.icono(nombre), /<svg/);
 });
 
 // ---------- Cambio de nombre a Ulu ----------

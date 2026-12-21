@@ -124,6 +124,35 @@ const Buho = (() => {
       <rect x="10" y="22" width="36" height="6" rx="3" fill="#FBE3B5"/></svg>`,
     luna: `<svg viewBox="0 0 64 64"><path d="M40 8 A26 26 0 1 0 58 44 A20 20 0 1 1 40 8 Z" fill="#F2C94C"/>
       <circle cx="14" cy="14" r="3" fill="#7DD3F0"/><circle cx="54" cy="16" r="2" fill="#F7A8B8"/></svg>`,
+    // No molestar: una pantalla con la luna de "no molestar" dentro.
+    noMolestar: `<svg viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="36" rx="7" fill="#5BB5D9"/>
+      <rect x="10" y="14" width="44" height="26" rx="4" fill="#E3F3FA"/>
+      <path d="M35 18 A10 10 0 1 0 43 33 A8 8 0 1 1 35 18 Z" fill="#A98BDB"/>
+      <circle cx="22" cy="21" r="1.8" fill="#F2B045"/><circle cx="18" cy="31" r="1.3" fill="#F7A8B8"/>
+      <rect x="28" y="45" width="8" height="7" fill="#5BB5D9"/><rect x="19" y="51" width="26" height="5" rx="2.5" fill="#5BB5D9"/></svg>`,
+    // Parpadear: un ojo cerrado, como los de Ulu al acabar el descanso, con sus pestañas.
+    parpadeo: `<svg viewBox="0 0 64 64"><g stroke="#7DD3F0" stroke-width="4" stroke-linecap="round"><path d="M32 6v7"/><path d="M17 11l4 6"/><path d="M47 11l-4 6"/></g>
+      <path d="M8 30 Q32 52 56 30" stroke="#2F3746" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+      <g stroke="#2F3746" stroke-width="4" stroke-linecap="round"><path d="M17 39l-4 6"/><path d="M32 42v7"/><path d="M47 39l4 6"/></g></svg>`,
+    // Tu semana: las mismas siete barritas que en la app (azul = hechos, gris = saltados).
+    semana: `<svg viewBox="0 0 64 64">${[30, 40, 22, 46, 36, 18, 26].map((alto, i) => {
+      const x = 4.5 + i * 8;
+      const saltado = i === 2 || i === 5 ? 6 : 0;
+      return `<rect x="${x}" y="8" width="7" height="48" rx="3.5" fill="#E3F3FA"/>
+      <rect x="${x}" y="${56 - alto}" width="7" height="${alto}" rx="3.5" fill="#5BB5D9"/>${saltado
+        ? `<rect x="${x}" y="${56 - alto - saltado - 1}" width="7" height="${saltado}" rx="3.5" fill="#C9CED6"/>` : ''}`;
+    }).join('')}</svg>`,
+    // Si te vas, cuenta: un reloj que se ha quedado dormido.
+    ausente: `<svg viewBox="0 0 64 64"><circle cx="28" cy="36" r="22" fill="#F2B045"/><circle cx="28" cy="36" r="16" fill="#fff"/>
+      <path d="M28 26v10l7 5" stroke="#2F3746" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M44 6h10l-10 11h10" stroke="#A98BDB" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M52 22h6l-6 7h6" stroke="#A98BDB" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg>`,
+    // Privacidad: un candado con cara de búho.
+    candado: `<svg viewBox="0 0 64 64"><path d="M19 28V20a13 13 0 0 1 26 0v8" stroke="#2F6F8C" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <rect x="9" y="26" width="46" height="34" rx="10" fill="#5BB5D9"/>
+      <circle cx="24" cy="41" r="7.5" fill="#fff"/><circle cx="40" cy="41" r="7.5" fill="#fff"/>
+      <circle cx="25" cy="42" r="3.5" fill="#2F3746"/><circle cx="41" cy="42" r="3.5" fill="#2F3746"/>
+      <path d="M29 49h6l-3 5z" fill="#F2B045" stroke="#F2B045" stroke-width="2" stroke-linejoin="round"/></svg>`,
   };
 
   return { svg, ponerNivel, color, icono: (nombre) => ICONOS[nombre] ?? '' };

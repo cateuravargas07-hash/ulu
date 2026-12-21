@@ -13,6 +13,8 @@ $('#portada-buho').innerHTML = Buho.svg({ progreso: 0.55, color: Buho.color(0.55
 $('#descargar-buho').innerHTML = Buho.svg({ rayas: RAYAS_LOGO });
 $('#tostada-buho').innerHTML = Buho.svg({ progreso: 1, color: Buho.color(1) });
 $('#probar-icono').innerHTML = Buho.icono('ojo');
+// Iconos propios (los mismos de buho.js que usa la app), en lugar de emojis.
+for (const el of document.querySelectorAll('[data-icono]')) el.innerHTML = Buho.icono(el.dataset.icono);
 
 // Los ojos de Ulu siguen al cursor (solo los búhos grandes, que se ven bien).
 const MAX_MIRADA = 7; // unidades del SVG
