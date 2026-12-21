@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Descansa la Vista · Ulu te recuerda mirar lejos</title>
+  <meta name="description" content="App gratuita para Windows que te avisa cada 20 minutos para descansar la vista (regla 20-20-20). Sin cuenta, sin internet.">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="marca" href="#">
+      <span class="marca-buho" id="marca-buho"></span>
+      Descansa la Vista
+    </a>
+    <nav>
+      <a href="#como">Cómo funciona</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#preguntas">Preguntas</a>
+      <a class="nav-boton" href="#descargar">Descargar</a>
+    </nav>
+  </header>
+
+  <!-- Portada -->
+  <section class="portada">
+    <div class="portada-texto">
+      <p class="antetitulo">Gratis · Windows 10 y 11</p>
+      <h1>Tus ojos también necesitan descansos.</h1>
+      <p class="entradilla">
+        Ulu vive en la bandeja y cada <b>20 minutos</b> te avisa para mirar algo lejos durante
+        <b>20 segundos</b>. Sin cuenta, sin anuncios y sin internet.
+      </p>
+      <div class="acciones">
+        <a class="boton boton-principal" href="#descargar">Descargar para Windows</a>
+        <button class="boton boton-suave" data-probar>Pruébalo ahora · 20 s</button>
+      </div>
+    </div>
+    <div class="portada-buho" id="portada-buho" aria-hidden="true"></div>
+  </section>
+
+  <!-- Cómo funciona: el búho se llena y se vacía según bajas -->
+  <section class="como" id="como">
+    <div class="como-fijo">
+      <div class="como-escena">
+        <p class="como-tiempo" id="como-tiempo">20:00</p>
+        <div class="como-buho" id="como-buho"></div>
+      </div>
+    </div>
+    <div class="como-pasos">
+      <article class="paso" data-paso="0">
+        <span class="paso-num">1</span>
+        <h2>Trabajas. Ulu se llena.</h2>
+        <p>Mientras estás delante de la pantalla, Ulu se va llenando poco a poco. Es tu cuenta atrás, sin números que vigilar.</p>
+      </article>
+      <article class="paso" data-paso="1">
+        <span class="paso-num">2</span>
+        <h2>Se acerca el descanso.</h2>
+        <p>En el último tramo cambia de azul a lila y a coral: de un vistazo a la bandeja sabes que queda poco.</p>
+      </article>
+      <article class="paso" data-paso="2">
+        <span class="paso-num">3</span>
+        <h2>Mira algo lejos 20 segundos.</h2>
+        <p>Aparece el aviso y ya puedes apartar la vista: un sonido suave te dice cuándo has acabado. Ulu se vacía y vuelve a empezar.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Demo -->
+  <section class="probar">
+    <div class="probar-tarjeta">
+      <div class="probar-icono" id="probar-icono"></div>
+      <div>
+        <h2>¿Lo pruebas ahora?</h2>
+        <p>Un descanso de verdad, igual que en la app: 5 segundos para prepararte y 20 mirando lejos. Sube el volumen.</p>
+      </div>
+      <button class="boton boton-principal" data-probar>Empezar descanso</button>
+    </div>
+  </section>
+
+  <!-- Funciones -->
+  <section class="funciones" id="funciones">
+    <h2 class="seccion-titulo">Pensada para no molestar</h2>
+    <p class="seccion-sub">Un aviso que salta en mal momento acaba desinstalado. Por eso Ulu sabe cuándo callarse.</p>
+
+    <div class="rejilla">
+      <article class="funcion">
+        <span class="funcion-emoji" aria-hidden="true">🎬</span>
+        <h3>No molestar</h3>
+        <p>¿Vídeo a pantalla completa, un juego o una videollamada? Ulu espera a que acabes y te avisa justo después.</p>
+      </article>
+      <article class="funcion">
+        <span class="funcion-emoji" aria-hidden="true">😌</span>
+        <h3>Recordar parpadear</h3>
+        <p>Delante de la pantalla parpadeamos mucho menos. Cada pocos minutos Ulu parpadea en la bandeja para que tú también lo hagas.</p>
+      </article>
+      <article class="funcion">
+        <span class="funcion-emoji" aria-hidden="true">📊</span>
+        <h3>Tu semana</h3>
+        <p>Descansos hechos y saltados de los últimos 7 días. Si te saltas muchos, te propone avisarte menos a menudo.</p>
+      </article>
+      <article class="funcion">
+        <span class="funcion-emoji" aria-hidden="true">💤</span>
+        <h3>Si te vas, cuenta</h3>
+        <p>Cinco minutos lejos del PC, bloquearlo o suspenderlo cuentan como descanso. La cuenta vuelve a empezar sola.</p>
+      </article>
+    </div>
+
+    <div class="capturas">
+      <figure><img src="capturas/inicio.png" alt="Pantalla de inicio con Ulu medio lleno y las barras de la semana" loading="lazy"><figcaption>El panel, junto al reloj</figcaption></figure>
+      <figure class="captura-centro"><img src="capturas/descanso.png" alt="Aviso de descanso: Mira algo lejos" loading="lazy"><figcaption>El aviso de descanso</figcaption></figure>
+      <figure><img src="capturas/ajustes.png" alt="Ajustes con No molestar y Recordar parpadear" loading="lazy"><figcaption>Ajustes sencillos</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Privacidad -->
+  <section class="privada">
+    <div class="privada-candado" aria-hidden="true">🔒</div>
+    <div>
+      <h2>Todo se queda en tu PC</h2>
+      <p>Sin cuenta, sin servidores, sin analíticas. Los ajustes y tus estadísticas son dos archivos en tu carpeta de usuario. La app ni siquiera se conecta a internet.</p>
+    </div>
+  </section>
+
+  <!-- Preguntas -->
+  <section class="preguntas" id="preguntas">
+    <h2 class="seccion-titulo">Preguntas</h2>
+    <details>
+      <summary>¿De verdad sirve la regla 20-20-20?</summary>
+      <p>Es la pauta que suelen recomendar los oftalmólogos para la vista cansada por pantallas. La evidencia científica es modesta: ayuda con las molestias, no hace milagros. Lo bueno es que no cuesta nada y no tiene contras.</p>
+    </details>
+    <details>
+      <summary>Windows dice «Windows protegió su PC». ¿Es seguro?</summary>
+      <p>Sale porque el instalador no está firmado con un certificado de pago, no porque haga nada raro. Pulsa <b>Más información → Ejecutar de todas formas</b>. Si tienes activado <i>Control inteligente de aplicaciones</i>, puede que no te deje instalarla.</p>
+    </details>
+    <details>
+      <summary>¿Gasta mucha batería o memoria?</summary>
+      <p>Pasa casi todo el tiempo escondida en la bandeja, mirando el reloj una vez por segundo. Solo pregunta a Windows si estás ocupado cuando toca descansar.</p>
+    </details>
+    <details>
+      <summary>¿Y en Mac o Linux?</summary>
+      <p>De momento solo Windows. Funciones como «no molestar» usan cosas propias de Windows.</p>
+    </details>
+    <details>
+      <summary>¿Cómo la quito?</summary>
+      <p>Clic derecho en el búho de la bandeja → <b>Salir</b>. Para desinstalarla: Configuración → Aplicaciones → Descansa la Vista → Desinstalar.</p>
+    </details>
+  </section>
+
+  <!-- Descargar -->
+  <section class="descargar" id="descargar">
+    <div class="descargar-buho" id="descargar-buho" aria-hidden="true"></div>
+    <h2>Dale un descanso a tus ojos</h2>
+    <a class="boton boton-principal boton-grande" id="btn-descargar" href="#descargar">Descargar para Windows</a>
+    <p class="descargar-info" id="descargar-info">Versión 1.1 · Windows 10 y 11 · gratis</p>
+    <p class="aviso-demo" id="aviso-demo" hidden>Esto es una demo local: el instalador aún no está empaquetado.</p>
+  </section>
+
+  <footer class="pie">
+    <p>Hecho con cariño para tus ojos.</p>
+  </footer>
+
+  <!-- Descanso de prueba -->
+  <div class="descanso" id="descanso" hidden>
+    <div class="descanso-tarjeta">
+      <h2 id="descanso-titulo">Prepárate</h2>
+      <p class="descanso-consejo" id="descanso-consejo">Busca una ventana o algo lejano.</p>
+      <div class="descanso-buho" id="descanso-buho"></div>
+      <p class="descanso-cuenta" id="descanso-cuenta"></p>
+      <div class="descanso-botones">
+        <button class="boton boton-suave" id="descanso-salir">Saltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso tras 20 minutos en la página -->
+  <div class="tostada" id="tostada" hidden>
+    <span class="tostada-buho" id="tostada-buho"></span>
+    <p>Llevas 20 minutos aquí. ¿Miramos algo lejos?</p>
+    <button class="boton boton-principal" id="tostada-si">Vale</button>
+    <button class="tostada-no" id="tostada-no" aria-label="Cerrar">×</button>
+  </div>
+
+  <script src="buho.js"></script>
+  <script src="web.js"></script>
+</body>
+</html>
