@@ -282,6 +282,8 @@ details p { padding: 0 4px 22px; color: var(--tinta-suave); font-weight: 600; fo
 .descargar-buho { width: 150px; aspect-ratio: 200 / 232; margin: 0 auto 18px; }
 .descargar h2 { font-size: 48px; font-weight: 900; letter-spacing: -.02em; margin-bottom: 26px; }
 .descargar-info { margin-top: 16px; color: var(--tinta-suave); font-weight: 700; }
+.descargar-portable { margin-top: 8px; color: var(--tinta-suave); font-size: 14px; font-weight: 600; }
+.descargar-portable a { color: inherit; }
 .aviso-demo {
   display: inline-block;
   margin-top: 14px;

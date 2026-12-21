@@ -13,3 +13,5 @@ Primera versión pública de **Ulu**.
 - Si venías de «Descansa la Vista», tus ajustes y estadísticas se copian solos.
 
 **Instalación**: descarga `Ulu-Setup.exe` y ábrelo. Como el instalador no está firmado, Windows puede mostrar «Windows protegió su PC»: pulsa **Más información → Ejecutar de todas formas**.
+
+**¿Windows no te deja abrir el instalador?** Si tienes Smart App Control activado, puede bloquearlo. Descarga `Ulu-Portable.zip`, descomprímelo donde quieras tenerlo y abre `Ulu.exe`: no hace falta instalar nada.

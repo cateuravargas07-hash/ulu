@@ -15,10 +15,22 @@ Gratis, sin cuenta, sin anuncios y sin conexión a internet: todo se queda en tu
 Requisitos: Windows 10 u 11 de 64 bits. Para comprobar que la descarga está intacta, compara su huella con `SHA256SUMS.txt` de la misma versión:
 
 ```powershell
-Get-FileHash .\Ulu-Setup.exe
+Get-FileHash .\Ulu-Setup.exe   # o .\Ulu-Portable.zip
 ```
 
 Para desinstalarla: Configuración → Aplicaciones → Ulu → Desinstalar. Tus ajustes se conservan en `%APPDATA%\Ulu`.
+
+### Versión portable (si Windows bloquea el instalador)
+
+Con **Smart App Control** activado, Windows puede bloquear el instalador porque no está firmado, y ahí no hay
+botón de «ejecutar de todas formas». Para esos casos está **`Ulu-Portable.zip`**:
+
+1. Descárgalo de la [última versión](../../releases/latest) y descomprímelo donde quieras tenerlo (por ejemplo, en Documentos).
+2. Abre `Ulu.exe` de la carpeta `Ulu`. No se instala nada.
+
+Pasa el filtro porque dentro solo hay archivos de Electron sin modificar, que Windows ya conoce (por eso `Ulu.exe`
+lleva el icono de Electron; en la bandeja verás el búho). Para quitarla: desactiva «Iniciar con Windows» en
+Ajustes, sal y borra la carpeta.
 
 ## Cómo funciona
 
@@ -49,7 +61,7 @@ npm start
 
 - `npm test`: temporizador, ajustes, historial, sugerencias, «no molestar», migración y dibujo del búho.
 - `VISTA_CAPTURA=<carpeta>`: recorre todas las pantallas con una semana de datos de ejemplo, guarda un PNG de cada una y se cierra (usa datos temporales y no toca el arranque con Windows). Con `VISTA_CAPTURA_SALTOS=1` los datos tienen muchos saltados, para ver la sugerencia.
-- `npm run empaquetar`: pasa los tests, dibuja el icono (`build/icono.ico`) y deja en `release/` el instalador `Ulu-Setup.exe`, su huella `SHA256SUMS.txt` y las notas `NOTAS.md` (de `CHANGELOG.md`). El `.exe` es el de Electron sin tocar (sin asar ni edición de recursos) para que Smart App Control no lo bloquee.
+- `npm run empaquetar`: pasa los tests, dibuja el icono (`build/icono.ico`) y deja en `release/` el instalador `Ulu-Setup.exe`, la versión portable `Ulu-Portable.zip`, sus huellas `SHA256SUMS.txt` y las notas `NOTAS.md` (de `CHANGELOG.md`). El `.exe` es el de Electron sin tocar (sin asar ni edición de recursos) para que Smart App Control no lo bloquee.
 - `npm run web`: la web de descarga en http://localhost:4321. Para enlazarla con las releases, pon el repositorio en `REPO` de `web/web.js`.
 - Si lanzas Electron desde la terminal de VS Code, quita antes `ELECTRON_RUN_AS_NODE`, que la mete VS Code y hace que Electron arranque como Node.
 
@@ -61,4 +73,4 @@ npm start
    git tag v1.2.0
    git push origin main v1.2.0
    ```
-3. GitHub Actions (`.github/workflows/publicar.yml`) pasa los tests, construye el instalador en Windows y crea la release con `Ulu-Setup.exe`, `SHA256SUMS.txt` y las notas. Si la etiqueta no coincide con `package.json`, falla sin publicar nada.
+3. GitHub Actions (`.github/workflows/publicar.yml`) pasa los tests, construye el instalador en Windows y crea la release con `Ulu-Setup.exe`, `Ulu-Portable.zip`, `SHA256SUMS.txt` y las notas. Si la etiqueta no coincide con `package.json`, falla sin publicar nada.

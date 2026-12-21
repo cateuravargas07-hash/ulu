@@ -3,7 +3,7 @@
 # Cómo: sube la versión en package.json, añade su sección en CHANGELOG.md y empuja una etiqueta:
 #   git tag v1.1.0 && git push origin v1.1.0
 # Este flujo pasa los tests, construye el instalador en Windows y crea la release con
-# Ulu-Setup.exe, SHA256SUMS.txt y las notas de CHANGELOG.md.
+# Ulu-Setup.exe, Ulu-Portable.zip, SHA256SUMS.txt y las notas de CHANGELOG.md.
 name: Publicar versión
 
 on:
@@ -26,7 +26,7 @@ jobs:
 
       - run: npm ci
 
-      # Tests + icono + instalador (comprueba también que la etiqueta coincide con package.json)
+      # Tests + icono + instalador + portable (comprueba también que la etiqueta coincide con package.json)
       - run: npm run empaquetar
 
       - uses: softprops/action-gh-release@v2
@@ -35,4 +35,5 @@ jobs:
           body_path: release/NOTAS.md
           files: |
             release/Ulu-Setup.exe
+            release/Ulu-Portable.zip
             release/SHA256SUMS.txt

@@ -1,11 +1,12 @@
 'use strict';
 
-// Construye el instalador de Windows (x64) en local.
+// Construye el instalador y la versión portable de Windows (x64) en local.
 //
 // Uso:  npm run empaquetar
 // Sale, en release/ (no va a git):
-//   Ulu-Setup.exe   el instalador (nombre fijo: así .../releases/latest/download/Ulu-Setup.exe siempre funciona)
-//   SHA256SUMS.txt  su huella, para comprobar que la descarga no se ha alterado
+//   Ulu-Setup.exe     el instalador (nombre fijo: así .../releases/latest/download/Ulu-Setup.exe siempre funciona)
+//   Ulu-Portable.zip  la carpeta Ulu\ lista para abrir, sin instalar (para quien tenga Smart App Control)
+//   SHA256SUMS.txt    las huellas de los dos, para comprobar que la descarga no se ha alterado
 //   NOTAS.md        las novedades de esta versión, sacadas de CHANGELOG.md (texto de la release de GitHub)
 //
 // El instalador:
@@ -16,6 +17,10 @@
 //
 // Misma receta que el instalador de Cosmos: se usa el electron.exe del proyecto SIN modificar
 // (signAndEditExecutable: false), porque Smart App Control bloquea un .exe editado que no conoce.
+//
+// Por qué hay versión portable: el instalador es un .exe nuevo en cada versión, sin firma ni historial, y
+// Smart App Control puede bloquearlo (sin botón de «ejecutar de todas formas»). En el .zip solo hay archivos
+// de Electron sin tocar, que Windows ya conoce, más los .js de Ulu, que no son ejecutables.
 
 const { execFileSync } = require('node:child_process');
 const crypto = require('node:crypto');
@@ -28,6 +33,27 @@ const ICONO = path.join(RAIZ, 'build', 'icono.ico');
 const NSH = path.join(RAIZ, 'build', 'instalador.nsh');
 const ELECTRON_DIST = path.join(RAIZ, 'node_modules', 'electron', 'dist');
 const CHANGELOG = path.join(RAIZ, 'CHANGELOG.md');
+// El tar de Windows (bsdtar) sabe hacer .zip; el de Git Bash (GNU tar) no.
+const TAR = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+
+const LEEME_PORTABLE = `Ulu · versión portable
+======================
+
+Abre Ulu.exe. Ulu se va a la bandeja, junto al reloj (el búho azul).
+El archivo Ulu.exe lleva el icono de Electron: es a propósito, para que Windows lo reconozca.
+
+- Deja esta carpeta donde quieras tenerla (por ejemplo en Documentos) antes de abrirla:
+  si activas «Iniciar con Windows», se apunta esta ubicación. Si la mueves, ábrela una vez
+  desde el sitio nuevo y se vuelve a apuntar.
+- Tus ajustes se guardan en %APPDATA%\\Ulu, no en esta carpeta.
+- Para quitarla: desactiva «Iniciar con Windows» en Ajustes, sal (clic derecho en el búho → Salir)
+  y borra la carpeta.
+
+Licencia: MIT (LICENSE.txt). Electron y Chromium: LICENSE.electron.txt y LICENSES.chromium.html.
+`;
+
+/** SHA-256 de un archivo, en hexadecimal. */
+const huellaDe = (archivo) => crypto.createHash('sha256').update(fs.readFileSync(archivo)).digest('hex');
 
 /** La sección de CHANGELOG.md de esta versión (sin su título), o error si no existe: no se publica sin notas. */
 function notasDeVersion(version) {
@@ -80,6 +106,7 @@ async function main() {
       // Solo lo que la app necesita; las dependencias de producción (la fuente Nunito) las añade electron-builder.
       files: ['src/**/*', 'scripts/capturar.js', 'package.json'],
       extraResources: [{ from: 'build/icono.ico', to: 'icono.ico' }],
+      extraFiles: [{ from: 'LICENSE', to: 'LICENSE.txt' }], // la licencia de Ulu, junto a la de Electron
       // Sin asar: con asar, electron-builder escribe su "integridad" DENTRO del .exe, y un .exe modificado
       // es justo lo que Smart App Control bloquea.
       asar: false,
@@ -109,13 +136,27 @@ async function main() {
   });
 
   const instalador = archivos.find((f) => f.endsWith('.exe'));
-  const huella = crypto.createHash('sha256').update(fs.readFileSync(instalador)).digest('hex');
-  fs.writeFileSync(path.join(SALIDA, 'SHA256SUMS.txt'), `${huella}  ${path.basename(instalador)}\n`);
+
+  // 4. Versión portable: la misma carpeta que mete el instalador, llamada Ulu\ y comprimida.
+  const carpeta = path.join(SALIDA, 'Ulu');
+  fs.renameSync(path.join(SALIDA, 'win-unpacked'), carpeta);
+  fs.writeFileSync(path.join(carpeta, 'LEEME.txt'), LEEME_PORTABLE.replace(/\n/g, '\r\n'));
+  const portable = path.join(SALIDA, 'Ulu-Portable.zip');
+  execFileSync(TAR, ['-a', '-c', '-f', path.basename(portable), 'Ulu'], { cwd: SALIDA, stdio: 'inherit' });
+  // El .exe de dentro tiene que seguir siendo el de Electron, byte a byte (ver arriba).
+  if (huellaDe(path.join(carpeta, 'Ulu.exe')) !== huellaDe(path.join(ELECTRON_DIST, 'electron.exe'))) {
+    throw new Error('Ulu.exe ya no es el electron.exe original: Smart App Control lo bloquearía');
+  }
+
+  const entregas = [instalador, portable].map((f) => ({ archivo: f, huella: huellaDe(f) }));
+  fs.writeFileSync(path.join(SALIDA, 'SHA256SUMS.txt'), entregas.map((e) => `${e.huella}  ${path.basename(e.archivo)}\n`).join(''));
   fs.writeFileSync(path.join(SALIDA, 'NOTAS.md'), notas);
 
   console.log(`\nListo (Ulu ${pkg.version}):`);
-  console.log(`  ${path.relative(RAIZ, instalador)}  (${(fs.statSync(instalador).size / 1048576).toFixed(1)} MB)`);
-  console.log(`  release${path.sep}SHA256SUMS.txt  ${huella}`);
+  for (const { archivo, huella } of entregas) {
+    console.log(`  ${path.relative(RAIZ, archivo)}  (${(fs.statSync(archivo).size / 1048576).toFixed(1)} MB)  ${huella}`);
+  }
+  console.log(`  release${path.sep}SHA256SUMS.txt`);
   console.log(`  release${path.sep}NOTAS.md`);
 }
 
