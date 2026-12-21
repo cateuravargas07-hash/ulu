@@ -14,6 +14,7 @@ const EXTRA = {
   '/nunito.woff2': path.join(__dirname, '..', 'node_modules', '@fontsource-variable', 'nunito', 'files', 'nunito-latin-wght-normal.woff2'),
   '/descargas/Ulu-Setup.exe': path.join(__dirname, '..', 'release', 'Ulu-Setup.exe'),
   '/descargas/Ulu-Portable.zip': path.join(__dirname, '..', 'release', 'Ulu-Portable.zip'),
+  '/descargas/Ulu-Linux-x86_64.AppImage': path.join(__dirname, '..', 'release', 'Ulu-Linux-x86_64.AppImage'),
 };
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',
@@ -25,7 +26,7 @@ const TIPOS = {
   '.exe': 'application/vnd.microsoft.portable-executable',
   '.zip': 'application/zip',
 };
-const DESCARGAS = new Set(['.exe', '.zip']);
+const DESCARGAS = new Set(['.exe', '.zip', '.AppImage']);
 
 http.createServer((pet, res) => {
   const ruta = decodeURIComponent(new URL(pet.url, 'http://x').pathname);

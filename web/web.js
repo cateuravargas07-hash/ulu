@@ -86,48 +86,73 @@ alHacerScroll();
 // ---------- Descargar ----------
 
 const plataforma = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
-const esWindows = plataforma.includes('win');
-if (!esWindows && plataforma) {
-  const nombres = { mac: 'Mac', linux: 'Linux' };
-  const clave = Object.keys(nombres).find((k) => plataforma.includes(k));
-  const nombre = clave ? nombres[clave] : 'este sistema';
-  $('#descargar-info').textContent = `Estás en ${nombre}: de momento solo hay versión para Windows 10 y 11.`;
-}
+const SISTEMA = ['win', 'linux', 'mac'].find((k) => plataforma.includes(k)) ?? 'otro';
+// Android también dice «linux»: ahí no sirve el AppImage.
+const esLinux = SISTEMA === 'linux' && !/android/i.test(navigator.userAgent);
+
+// Los archivos de cada versión se llaman siempre igual: así .../releases/latest/download/<nombre> no caduca.
+const ARCHIVOS = { setup: 'Ulu-Setup.exe', portable: 'Ulu-Portable.zip', linux: 'Ulu-Linux-x86_64.AppImage' };
 // Repositorio de GitHub donde se publican las versiones ("usuario/repo"), o null mientras no exista.
-// Con él, los botones descargan siempre la última versión (los archivos se llaman siempre Ulu-Setup.exe y
-// Ulu-Portable.zip).
 const REPO = null;
+// Sin repositorio (demo local, npm run web) se descarga lo último de `npm run empaquetar`, servido en /descargas/.
+const BASE = REPO ? `https://github.com/${REPO}/releases/latest/download/` : '/descargas/';
+
+const principal = esLinux ? 'linux' : 'setup';
+const botonesPrincipales = document.querySelectorAll('a[href="#descargar"].boton-principal, #btn-descargar');
+if (esLinux) for (const a of botonesPrincipales) a.textContent = 'Descargar para Linux (beta)';
+
+/** El texto bajo el botón, con la versión si se sabe. */
+function pintarInfo(version) {
+  const v = version ? `Versión ${version}` : 'Versión 1.1';
+  const textos = {
+    win: `${v} · Windows 10 y 11 · gratis`,
+    linux: `${v} beta · AppImage para PC de 64 bits · gratis`,
+    mac: 'Estás en Mac: de momento hay versión para Windows y, en beta, para Linux.',
+    otro: 'De momento hay versión para Windows y, en beta, para Linux.',
+  };
+  $('#descargar-info').textContent = esLinux ? textos.linux : textos[SISTEMA];
+}
+pintarInfo();
+
+// Línea de «otro sistema»: en Linux, cómo abrir el AppImage y el enlace a Windows; si no, la beta de Linux.
+$('#descargar-portable').hidden = esLinux;
+$('#otro-sistema').innerHTML = esLinux
+  ? 'Antes de abrirlo, dale permiso: clic derecho → Propiedades → «Permitir ejecutar». ¿Usas Windows? <a data-archivo="setup" href="#descargar">Descarga el instalador</a>.'
+  : '¿Usas Linux? <a data-archivo="linux" href="#descargar">Prueba la versión beta</a> (AppImage).';
+
+const enlaces = [
+  ...[...botonesPrincipales].map((a) => [a, principal]),
+  [$('#btn-portable'), 'portable'],
+  ...[...document.querySelectorAll('#otro-sistema a')].map((a) => [a, a.dataset.archivo]),
+];
 
 if (REPO) {
-  for (const a of document.querySelectorAll('a[href="#descargar"].boton-principal, #btn-descargar')) {
-    a.href = `https://github.com/${REPO}/releases/latest/download/Ulu-Setup.exe`;
-  }
-  $('#btn-portable').href = `https://github.com/${REPO}/releases/latest/download/Ulu-Portable.zip`;
+  for (const [a, clave] of enlaces) a.href = BASE + ARCHIVOS[clave];
   // El número de versión, de la última release (si GitHub no responde, se queda el texto de serie).
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
     .then((r) => (r.ok ? r.json() : null))
-    .then((r) => {
-      if (r?.tag_name && esWindows) $('#descargar-info').textContent = `Versión ${r.tag_name.replace(/^v/, '')} · Windows 10 y 11 · gratis`;
-    })
+    .then((r) => { if (r?.tag_name) pintarInfo(r.tag_name.replace(/^v/, '')); })
     .catch(() => {});
 } else {
-  // Demo local (npm run web): descarga lo último de `npm run empaquetar`, si existe.
-  const LOCAL = { setup: '/descargas/Ulu-Setup.exe', portable: '/descargas/Ulu-Portable.zip' };
-  let hayLocal = false;
-  fetch(LOCAL.setup, { method: 'HEAD' })
-    .then((r) => {
-      if (!r.ok) return;
-      hayLocal = true;
-      for (const a of document.querySelectorAll('a[href="#descargar"].boton-principal, #btn-descargar')) a.href = LOCAL.setup;
-      $('#btn-portable').href = LOCAL.portable;
-    })
-    .catch(() => {});
-  for (const boton of [$('#btn-descargar'), $('#btn-portable')]) {
-    boton.addEventListener('click', (ev) => {
-      if (hayLocal) return; // el navegador descarga el archivo
-      ev.preventDefault();
-      $('#aviso-demo').hidden = false;
-    });
+  // Demo local: cada enlace apunta a su archivo solo si ya está empaquetado; si no, avisa.
+  const hay = new Set();
+  for (const clave of new Set(enlaces.map(([, c]) => c))) {
+    fetch(BASE + ARCHIVOS[clave], { method: 'HEAD' })
+      .then((r) => {
+        if (!r.ok) return;
+        hay.add(clave);
+        for (const [a, c] of enlaces) if (c === clave) a.href = BASE + ARCHIVOS[c];
+      })
+      .catch(() => {});
+  }
+  for (const [a, clave] of enlaces) {
+    if (a.id === 'btn-descargar' || a.closest('#descargar')) {
+      a.addEventListener('click', (ev) => {
+        if (hay.has(clave)) return; // el navegador descarga el archivo
+        ev.preventDefault();
+        $('#aviso-demo').hidden = false;
+      });
+    }
   }
 }
 

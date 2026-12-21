@@ -15,7 +15,7 @@ Gratis, sin cuenta, sin anuncios y sin conexión a internet: todo se queda en tu
 Requisitos: Windows 10 u 11 de 64 bits. Para comprobar que la descarga está intacta, compara su huella con `SHA256SUMS.txt` de la misma versión:
 
 ```powershell
-Get-FileHash .\Ulu-Setup.exe   # o .\Ulu-Portable.zip
+Get-FileHash .\Ulu-Setup.exe   # o .\Ulu-Portable.zip  (en Linux: sha256sum Ulu-Linux-x86_64.AppImage)
 ```
 
 Para desinstalarla: Configuración → Aplicaciones → Ulu → Desinstalar. Tus ajustes se conservan en `%APPDATA%\Ulu`.
@@ -31,6 +31,24 @@ botón de «ejecutar de todas formas». Para esos casos está **`Ulu-Portable.zi
 Pasa el filtro porque dentro solo hay archivos de Electron sin modificar, que Windows ya conoce (por eso `Ulu.exe`
 lleva el icono de Electron; en la bandeja verás el búho). Para quitarla: desactiva «Iniciar con Windows» en
 Ajustes, sal y borra la carpeta.
+
+### Linux (beta)
+
+1. Descarga **`Ulu-Linux-x86_64.AppImage`** de la [última versión](../../releases/latest).
+2. Dale permiso de ejecución: clic derecho → Propiedades → «Permitir ejecutar como programa», o `chmod +x Ulu-Linux-x86_64.AppImage`.
+3. Ábrelo. El búho aparece en la bandeja (la barra de arriba en la mayoría de escritorios).
+
+Es beta porque solo se ha probado en Ubuntu dentro de WSL, no en un escritorio Linux completo. Diferencias con Windows:
+
+- **No molestar** no existe en Linux (no hay una forma común de saber si estás en pantalla completa o en una llamada); el ajuste no aparece.
+- **GNOME** (el escritorio de Ubuntu) no muestra iconos de bandeja sin la extensión
+  [AppIndicator](https://extensions.gnome.org/extension/615/appindicator-support/) (Ubuntu ya la trae activada). En KDE, Xfce o Cinnamon funciona tal cual.
+- Si tu sistema no tiene FUSE 2 (`libfuse2`), ábrelo con `./Ulu-Linux-x86_64.AppImage --appimage-extract-and-run`.
+- **Abrir al iniciar sesión** crea `~/.config/autostart/ulu.desktop` apuntando al AppImage: si lo mueves de sitio, ábrelo una vez desde el nuevo.
+- Con Wayland el panel puede salir centrado en vez de en la esquina: Wayland no deja a las apps elegir dónde poner sus ventanas.
+- Ajustes y estadísticas en `~/.config/Ulu`.
+
+Para Mac todavía no hay versión: sin firmar y notarizar con una cuenta de desarrollador de Apple (de pago), macOS no deja abrir la app sin pasos extra.
 
 ## Cómo funciona
 
@@ -61,7 +79,7 @@ npm start
 
 - `npm test`: temporizador, ajustes, historial, sugerencias, «no molestar», migración y dibujo del búho.
 - `VISTA_CAPTURA=<carpeta>`: recorre todas las pantallas con una semana de datos de ejemplo, guarda un PNG de cada una y se cierra (usa datos temporales y no toca el arranque con Windows). Con `VISTA_CAPTURA_SALTOS=1` los datos tienen muchos saltados, para ver la sugerencia.
-- `npm run empaquetar`: pasa los tests, dibuja el icono (`build/icono.ico`) y deja en `release/` el instalador `Ulu-Setup.exe`, la versión portable `Ulu-Portable.zip`, sus huellas `SHA256SUMS.txt` y las notas `NOTAS.md` (de `CHANGELOG.md`). El `.exe` es el de Electron sin tocar (sin asar ni edición de recursos) para que Smart App Control no lo bloquee.
+- `npm run empaquetar`: pasa los tests, dibuja el icono (`build/icono.ico`) y deja en `release/` lo del sistema en el que lo ejecutas: en Windows el instalador `Ulu-Setup.exe` y la versión portable `Ulu-Portable.zip`; en Linux `Ulu-Linux-x86_64.AppImage`. Además, sus huellas `SHA256SUMS.txt` y las notas `NOTAS.md` (de `CHANGELOG.md`). El `.exe` es el de Electron sin tocar (sin asar ni edición de recursos) para que Smart App Control no lo bloquee.
 - `npm run web`: la web de descarga en http://localhost:4321. Para enlazarla con las releases, pon el repositorio en `REPO` de `web/web.js`.
 - Si lanzas Electron desde la terminal de VS Code, quita antes `ELECTRON_RUN_AS_NODE`, que la mete VS Code y hace que Electron arranque como Node.
 
@@ -73,4 +91,4 @@ npm start
    git tag v1.2.0
    git push origin main v1.2.0
    ```
-3. GitHub Actions (`.github/workflows/publicar.yml`) pasa los tests, construye el instalador en Windows y crea la release con `Ulu-Setup.exe`, `Ulu-Portable.zip`, `SHA256SUMS.txt` y las notas. Si la etiqueta no coincide con `package.json`, falla sin publicar nada.
+3. GitHub Actions (`.github/workflows/publicar.yml`) pasa los tests, construye el instalador en Windows y construye en Windows y en Linux a la vez y crea la release con `Ulu-Setup.exe`, `Ulu-Portable.zip`, `Ulu-Linux-x86_64.AppImage`, `SHA256SUMS.txt` y las notas. Si falla cualquiera de los dos, no se publica nada. Si la etiqueta no coincide con `package.json`, falla sin publicar nada.

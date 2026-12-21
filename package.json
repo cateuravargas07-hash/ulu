@@ -5,6 +5,7 @@
   "description": "Ulu, el búho que te avisa para descansar la vista (regla 20-20-20).",
   "author": "Adrián",
   "license": "MIT",
+  "desktopName": "ulu.desktop",
   "private": true,
   "main": "src/main.js",
   "scripts": {

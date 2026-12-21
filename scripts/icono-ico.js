@@ -2,16 +2,16 @@
 
 // Crea el .ico de Windows con el búho de src/icono.js, dibujado en cada tamaño
 // (no reescalado), para que se vea nítido en el escritorio, el menú Inicio y
-// "Agregar o quitar programas".
-// Uso: electron scripts/icono-ico.js <salida.ico>   (sin ELECTRON_RUN_AS_NODE)
+// "Agregar o quitar programas". Con una salida .png hace el icono de Linux (512 px, el que pide el AppImage).
+// Uso: electron scripts/icono-ico.js <salida.ico|salida.png>   (sin ELECTRON_RUN_AS_NODE)
 const { app } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { crearIcono } = require('../src/icono');
 
 const salida = process.argv.at(-1);
-if (!/\.ico$/i.test(salida)) {
-  console.error('Uso: electron scripts/icono-ico.js <salida.ico>');
+if (!/\.(ico|png)$/i.test(salida)) {
+  console.error('Uso: electron scripts/icono-ico.js <salida.ico|salida.png>');
   process.exit(1);
 }
 
@@ -33,6 +33,13 @@ function bmpDeIcono(bgra, n) {
 }
 
 app.whenReady().then(() => {
+  if (/\.png$/i.test(salida)) {
+    fs.mkdirSync(path.dirname(path.resolve(salida)), { recursive: true });
+    fs.writeFileSync(salida, crearIcono('activo', 512).toPNG({ scaleFactor: 1 }));
+    console.log(`Icono: ${salida}`);
+    app.exit(0);
+    return;
+  }
   // Los pequeños como BMP (lo entiende cualquier parte de Windows); el de 256 como PNG.
   const imagenes = TAMANOS.map((n) => {
     const img = crearIcono('activo', n);

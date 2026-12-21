@@ -2,20 +2,23 @@
 #
 # Cómo: sube la versión en package.json, añade su sección en CHANGELOG.md y empuja una etiqueta:
 #   git tag v1.1.0 && git push origin v1.1.0
-# Este flujo pasa los tests, construye el instalador en Windows y crea la release con
-# Ulu-Setup.exe, Ulu-Portable.zip, SHA256SUMS.txt y las notas de CHANGELOG.md.
+# Este flujo pasa los tests y construye Ulu en Windows (Ulu-Setup.exe y Ulu-Portable.zip) y en Linux
+# (Ulu-Linux-x86_64.AppImage, beta); después crea la release con los tres, SHA256SUMS.txt y las notas
+# de CHANGELOG.md. Si algo falla en cualquiera de los dos sistemas, no se publica nada.
 name: Publicar versión
 
 on:
   push:
     tags: ['v*']
 
-permissions:
-  contents: write # para crear la release
-
 jobs:
-  windows:
-    runs-on: windows-latest
+  construir:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -26,8 +29,43 @@ jobs:
 
       - run: npm ci
 
-      # Tests + icono + instalador + portable (comprueba también que la etiqueta coincide con package.json)
+      # Electron baja su binario en un script de instalación; los npm nuevos ya no los ejecutan solos.
+      # Si ya está, no hace nada.
+      - run: node node_modules/electron/install.js
+
+      # Tests + lo de cada sistema (comprueba también que la etiqueta coincide con package.json)
       - run: npm run empaquetar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ulu-${{ matrix.os }}
+          path: |
+            release/Ulu-Setup.exe
+            release/Ulu-Portable.zip
+            release/Ulu-Linux-x86_64.AppImage
+            release/SHA256SUMS.txt
+            release/NOTAS.md
+          if-no-files-found: ignore
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # para crear la release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artefactos
+
+      # Junta todo en una carpeta y las huellas de los dos sistemas en un solo SHA256SUMS.txt
+      - name: Juntar
+        run: |
+          mkdir release
+          cp artefactos/ulu-windows-latest/Ulu-Setup.exe artefactos/ulu-windows-latest/Ulu-Portable.zip release/
+          cp artefactos/ulu-ubuntu-latest/Ulu-Linux-x86_64.AppImage release/
+          cp artefactos/ulu-windows-latest/NOTAS.md release/
+          cat artefactos/*/SHA256SUMS.txt > release/SHA256SUMS.txt
+          (cd release && sha256sum -c SHA256SUMS.txt)
 
       - uses: softprops/action-gh-release@v2
         with:
@@ -36,4 +74,5 @@ jobs:
           files: |
             release/Ulu-Setup.exe
             release/Ulu-Portable.zip
+            release/Ulu-Linux-x86_64.AppImage
             release/SHA256SUMS.txt

@@ -7,6 +7,7 @@ const { crearAlmacen } = require('./almacen');
 const { crearIcono } = require('./icono');
 const { comprobarOcupado } = require('./ocupado');
 const { migrarDatosAntiguos } = require('./migracion');
+const { aplicarLinux } = require('./autoarranque');
 
 const CAPTURA = process.env.VISTA_CAPTURA; // carpeta para capturas de prueba
 const OCULTO = process.argv.includes('--oculto');
@@ -22,8 +23,9 @@ const PRELOAD = path.join(__dirname, 'preload.js');
 
 const APP_ID = 'com.adrian.ulu';
 const APP_ID_ANTIGUO = 'com.adrian.descansa-vista'; // cuando se llamaba «Descansa la Vista»
+const LINUX = process.platform === 'linux';
 
-app.setName('Ulu'); // datos en %APPDATA%\Ulu
+app.setName('Ulu'); // datos en %APPDATA%\Ulu (Windows) o ~/.config/Ulu (Linux)
 app.setAppUserModelId(APP_ID);
 if (CAPTURA) {
   const datos = path.join(CAPTURA, 'datos');
@@ -84,6 +86,14 @@ function migrarNombreAntiguo() {
 function aplicarInicioConWindows(activo) {
   if (CAPTURA) return;
   const args = app.isPackaged ? ['--oculto'] : [app.getAppPath(), '--oculto'];
+  if (LINUX) {
+    try {
+      aplicarLinux(activo, process.env.APPIMAGE || process.execPath, args);
+    } catch (err) {
+      console.error('No se pudo cambiar el arranque con el sistema:', err.message);
+    }
+    return;
+  }
   app.setLoginItemSettings({ openAtLogin: activo, path: process.execPath, args });
 }
 
@@ -139,6 +149,7 @@ function estado() {
     esperando,
     enDescanso: Boolean(ventanaDescanso),
     version: app.getVersion(),
+    plataforma: process.platform,
     ajustes: almacen.ajustes(),
     stats: almacen.stats(),
   };
@@ -300,7 +311,11 @@ function centrado(area, { ancho, alto }) {
 
 const limitar = (v, min, max) => Math.min(Math.max(v, min), max);
 
-/** El panel compacto aparece pegado al icono de la bandeja, como los paneles de Windows. */
+/**
+ * El panel compacto aparece pegado al icono de la bandeja, como los paneles de Windows.
+ * Si la bandeja no dice dónde está (en Linux suele dar 0), va a una esquina: abajo a la derecha en Windows,
+ * arriba a la derecha en Linux, donde la mayoría de escritorios (GNOME, KDE con panel arriba…) tienen los iconos.
+ */
 function posicionPanel() {
   const icono = tray?.getBounds();
   const hayIcono = icono && icono.width > 0;
@@ -311,7 +326,7 @@ function posicionPanel() {
     ? limitar(Math.round(icono.x + icono.width / 2 - width / 2), area.x + MARGEN_PANEL, derecha)
     : derecha;
   // Barra de tareas arriba (raro, pero existe): el panel cuelga desde arriba.
-  const barraArriba = hayIcono && icono.y + icono.height / 2 < area.y + area.height / 2;
+  const barraArriba = hayIcono ? icono.y + icono.height / 2 < area.y + area.height / 2 : LINUX;
   const y = barraArriba ? area.y + MARGEN_PANEL : area.y + area.height - height - MARGEN_PANEL;
   return { x, y, width, height };
 }

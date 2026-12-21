@@ -57,6 +57,12 @@ function formatear(ms) {
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
+/** Fuera de Windows: «No molestar» no sabe mirar si estás ocupado, y no se dice «Abrir con Windows». */
+function adaptarPlataforma() {
+  $('[data-ajuste="noMolestar"]').closest('.opcion').hidden = true;
+  $('#abrir-con-sistema').textContent = 'Abrir al iniciar sesión';
+}
+
 function pintarEstado(e) {
   ultimoEstado = e;
   const esperando = Boolean(e.esperando) && !e.pausado && !e.enDescanso;
@@ -73,6 +79,7 @@ function pintarEstado(e) {
     : 'Próximo descanso en';
   $('#btn-pausa').textContent = e.pausado ? 'Reanudar' : 'Pausar';
   $('#version').textContent = e.version ?? '';
+  if (e.plataforma && e.plataforma !== 'win32') adaptarPlataforma();
   $('#btn-descansar').disabled = e.enDescanso;
   const nivel = esperando ? 1 : e.progreso;
   Buho.ponerNivel($('#inicio-buho'), nivel, Buho.color(nivel));
