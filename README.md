@@ -27,4 +27,6 @@ Los ajustes y las estadísticas (60 días) se guardan en `%APPDATA%\Descansa la 
 
 - `npm test`: temporizador, ajustes, historial, sugerencias, «no molestar» y dibujo del búho.
 - `VISTA_CAPTURA=<carpeta>`: recorre todas las pantallas con una semana de datos de ejemplo, guarda un PNG de cada una y se cierra (usa datos temporales y no toca el arranque con Windows). Con `VISTA_CAPTURA_SALTOS=1` los datos tienen muchos saltados, para ver la sugerencia.
+- `npm run empaquetar`: pasa los tests, dibuja el icono (`build/icono.ico`) y crea `release/Descansa-la-Vista-<versión>-Setup.exe`. Instala solo para tu usuario, sin pedir administrador, con accesos directos en el menú Inicio y el escritorio, y abre la app al acabar. Al desinstalar quita el arranque con Windows pero conserva tus ajustes. No está firmado, así que SmartScreen avisará la primera vez. El `.exe` es el de Electron sin tocar (sin asar ni edición de recursos) para que Smart App Control no lo bloquee.
+- `npm run web`: la web de descarga en http://localhost:4321.
 - Si lanzas Electron desde la terminal de VS Code, quita antes `ELECTRON_RUN_AS_NODE`, que la mete VS Code y hace que Electron arranque como Node.
