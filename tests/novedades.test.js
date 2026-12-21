@@ -100,3 +100,34 @@ test('el SVG del búho se genera en todas sus variantes', () => {
   assert.match(Buho.svg({}), /#E3F3FA/); // cuerpo vacío en azul claro, no gris
   for (const nombre of ['ojo', 'gafas', 'taza', 'luna']) assert.match(Buho.icono(nombre), /<svg/);
 });
+
+// ---------- Cambio de nombre a Ulu ----------
+
+const { migrarDatosAntiguos, CARPETA_ANTIGUA } = require('../src/migracion');
+
+test('migración: copia ajustes y estadísticas de «Descansa la Vista» sin tocar la carpeta vieja', () => {
+  const appData = carpetaTemporal();
+  const vieja = path.join(appData, CARPETA_ANTIGUA);
+  fs.mkdirSync(vieja);
+  fs.writeFileSync(path.join(vieja, 'ajustes.json'), '{"intervaloMin":30}');
+  fs.writeFileSync(path.join(vieja, 'estadisticas.json'), '{"dias":{}}');
+
+  const nueva = path.join(appData, 'Ulu');
+  assert.deepEqual(migrarDatosAntiguos(nueva), ['ajustes.json', 'estadisticas.json']);
+  assert.equal(fs.readFileSync(path.join(nueva, 'ajustes.json'), 'utf8'), '{"intervaloMin":30}');
+  assert.ok(fs.existsSync(path.join(vieja, 'ajustes.json'))); // la vieja sigue ahí
+  assert.equal(crearAlmacen(nueva).ajustes().intervaloMin, 30); // y Ulu la usa
+});
+
+test('migración: nunca pisa datos que Ulu ya tenga, y sin carpeta vieja no hace nada', () => {
+  const appData = carpetaTemporal();
+  const vieja = path.join(appData, CARPETA_ANTIGUA);
+  const nueva = path.join(appData, 'Ulu');
+  assert.deepEqual(migrarDatosAntiguos(nueva), []);
+  fs.mkdirSync(vieja);
+  fs.writeFileSync(path.join(vieja, 'ajustes.json'), '{"intervaloMin":30}');
+  fs.mkdirSync(nueva);
+  fs.writeFileSync(path.join(nueva, 'ajustes.json'), '{"intervaloMin":45}');
+  assert.deepEqual(migrarDatosAntiguos(nueva), []);
+  assert.equal(fs.readFileSync(path.join(nueva, 'ajustes.json'), 'utf8'), '{"intervaloMin":45}');
+});

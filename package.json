@@ -1,8 +1,8 @@
 {
-  "name": "descansa-vista",
-  "productName": "Descansa la Vista",
+  "name": "ulu",
+  "productName": "Ulu",
   "version": "1.1.0",
-  "description": "App de bandeja que te avisa para descansar la vista (regla 20-20-20).",
+  "description": "Ulu, el búho que te avisa para descansar la vista (regla 20-20-20).",
   "author": "Adrián",
   "private": true,
   "main": "src/main.js",

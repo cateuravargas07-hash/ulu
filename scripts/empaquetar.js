@@ -3,12 +3,12 @@
 // Construye el instalador de Windows (x64) en local.
 //
 // Uso:  npm run empaquetar
-// Sale: release/Descansa-la-Vista-<versión>-Setup.exe   (release/ no va a git)
+// Sale: release/Ulu-<versión>-Setup.exe   (release/ no va a git)
 //
 // El instalador:
 //  - instala solo para el usuario (%LOCALAPPDATA%\Programs), sin pedir administrador, y abre la app al acabar;
 //  - crea accesos directos en el menú Inicio y el escritorio, con el icono del búho;
-//  - al desinstalar no borra tus ajustes ni estadísticas (%APPDATA%\Descansa la Vista);
+//  - al desinstalar no borra tus ajustes ni estadísticas (%APPDATA%\Ulu);
 //  - no está firmado (no hay certificado): SmartScreen avisará la primera vez.
 //
 // Misma receta que el instalador de Cosmos: se usa el electron.exe del proyecto SIN modificar
@@ -52,8 +52,8 @@ async function main() {
     targets: Platform.WINDOWS.createTarget('nsis', Arch.x64),
     publish: 'never',
     config: {
-      appId: 'com.adrian.descansa-vista', // el mismo que app.setAppUserModelId en main.js
-      productName: 'Descansa la Vista',
+      appId: 'com.adrian.ulu', // el mismo que APP_ID en main.js
+      productName: 'Ulu',
       copyright: `© ${new Date().getFullYear()} ${pkg.author}`,
       electronVersion: versionElectron,
       electronDist: ELECTRON_DIST,
@@ -73,17 +73,17 @@ async function main() {
         forceCodeSigning: false,
       },
       nsis: {
-        artifactName: 'Descansa-la-Vista-${version}-Setup.${ext}',
+        artifactName: 'Ulu-${version}-Setup.${ext}',
         oneClick: true,
         perMachine: false,
         runAfterFinish: true,
         createDesktopShortcut: true,
         createStartMenuShortcut: true,
-        shortcutName: 'Descansa la Vista',
+        shortcutName: 'Ulu',
         deleteAppDataOnUninstall: false,
         installerIcon: 'build/icono.ico',
         uninstallerIcon: 'build/icono.ico',
-        uninstallDisplayName: 'Descansa la Vista',
+        uninstallDisplayName: 'Ulu · descansa la vista',
         include: path.relative(RAIZ, NSH),
       },
     },

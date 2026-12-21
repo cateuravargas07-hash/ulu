@@ -1,4 +1,4 @@
-; Descansa la Vista · añadidos al instalador NSIS de electron-builder (scripts/empaquetar.js).
+; Ulu · añadidos al instalador NSIS de electron-builder (scripts/empaquetar.js).
 ;
 ; El .exe es el electron.exe sin modificar (signAndEditExecutable: false): Windows lo reconoce y Smart App
 ; Control lo deja arrancar. Por eso su icono es el de Electron, y los accesos directos se rehacen aquí con
@@ -18,8 +18,9 @@
 !macroend
 
 ; Al desinstalar se quita "Abrir con Windows" (lo escribe la app con setLoginItemSettings): si no, quedaría
-; una entrada de inicio apuntando a un .exe que ya no existe. Electron la nombra con el AppUserModelId.
+; una entrada de inicio apuntando a un .exe que ya no existe. Electron la nombra con el AppUserModelId
+; (el actual y el de cuando se llamaba «Descansa la Vista»).
 !macro customUnInstall
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "com.adrian.ulu"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "com.adrian.descansa-vista"
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Descansa la Vista"
 !macroend

@@ -6,6 +6,7 @@ const { Temporizador } = require('./temporizador');
 const { crearAlmacen } = require('./almacen');
 const { crearIcono } = require('./icono');
 const { comprobarOcupado } = require('./ocupado');
+const { migrarDatosAntiguos } = require('./migracion');
 
 const CAPTURA = process.env.VISTA_CAPTURA; // carpeta para capturas de prueba
 const OCULTO = process.argv.includes('--oculto');
@@ -19,8 +20,11 @@ const TAM_DESCANSO = { ancho: 440, alto: 580 };
 const RENDERER = path.join(__dirname, 'renderer');
 const PRELOAD = path.join(__dirname, 'preload.js');
 
-app.setName('Descansa la Vista');
-app.setAppUserModelId('com.adrian.descansa-vista');
+const APP_ID = 'com.adrian.ulu';
+const APP_ID_ANTIGUO = 'com.adrian.descansa-vista'; // cuando se llamaba «Descansa la Vista»
+
+app.setName('Ulu'); // datos en %APPDATA%\Ulu
+app.setAppUserModelId(APP_ID);
 if (CAPTURA) {
   const datos = path.join(CAPTURA, 'datos');
   require('../scripts/capturar').sembrarDatos(datos, { muchosSaltados: process.env.VISTA_CAPTURA_SALTOS === '1' });
@@ -42,6 +46,7 @@ let ocultadaEn = 0;
 let ultimaFirmaMenu = '';
 
 function arrancar() {
+  if (!CAPTURA) migrarNombreAntiguo();
   almacen = crearAlmacen(app.getPath('userData'));
   const ajustes = almacen.ajustes();
   temporizador = new Temporizador(ajustes.intervaloMin * 60_000);
@@ -63,6 +68,18 @@ function arrancar() {
 
 // La app vive en la bandeja: cerrar ventanas no la termina.
 app.on('window-all-closed', () => {});
+
+/** Paso de «Descansa la Vista» a Ulu: copia ajustes y estadísticas y quita el arranque viejo. */
+function migrarNombreAntiguo() {
+  try {
+    const copiados = migrarDatosAntiguos(app.getPath('userData'));
+    if (copiados.length) console.log(`Datos de «Descansa la Vista» copiados a Ulu: ${copiados.join(', ')}`);
+  } catch (err) {
+    console.error('No se pudieron copiar los datos antiguos:', err.message); // se empieza de cero, sin romper nada
+  }
+  // El arranque con Windows se registraba con el id viejo: si no se quita, abriría la app dos veces.
+  app.setLoginItemSettings({ openAtLogin: false, name: APP_ID_ANTIGUO });
+}
 
 function aplicarInicioConWindows(activo) {
   if (CAPTURA) return;
@@ -143,7 +160,7 @@ function actualizarBandeja() {
     : temporizador.pausado ? 'En pausa'
     : esperando ? `Esperando a que acabes (${esperando})`
     : `Próximo descanso en ${minutosRestantes()} min`;
-  tray.setToolTip(`Descansa la Vista · ${texto}`);
+  tray.setToolTip(`Ulu · ${texto}`);
 
   // Reconstruir el menú solo cuando cambia algo visible.
   const firma = `${texto}|${temporizador.pausado}`;
@@ -250,7 +267,7 @@ function mostrarVentana() {
     show: false,
     backgroundColor: '#ffffff',
     icon: crearIcono('activo', 64),
-    title: 'Descansa la Vista',
+    title: 'Ulu',
     webPreferences: { preload: PRELOAD, sandbox: true, contextIsolation: true, backgroundThrottling: !CAPTURA },
   });
   ventana.loadFile(path.join(RENDERER, 'index.html'));

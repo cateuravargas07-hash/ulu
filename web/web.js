@@ -1,6 +1,6 @@
 'use strict';
 
-// Web de Descansa la Vista. Usa el mismo buho.js que la app (Buho.svg, Buho.color...).
+// Web de Ulu. Usa el mismo buho.js que la app (Buho.svg, Buho.color...).
 const $ = (sel) => document.querySelector(sel);
 const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
 const RAYAS_LOGO = ['#F05A7E', '#F2B045', '#5BC0E0', '#4A4FA8'];

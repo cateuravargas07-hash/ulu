@@ -50,7 +50,12 @@ async function capturarSeguro(win) {
 
 async function capturar({ ventanaPrincipal, ventanaDescanso, abrirDescanso }) {
   const carpeta = process.env.VISTA_CAPTURA;
-  const js = (win, codigo) => win.webContents.executeJavaScript(codigo);
+  // Con límite: si una ventana deja de responder (p. ej. a medio pasar a pantalla completa),
+  // la captura sigue en vez de quedarse colgada para siempre.
+  const js = (win, codigo) => Promise.race([
+    win.webContents.executeJavaScript(codigo),
+    esperar(10_000).then(() => { throw new Error(`sin respuesta: ${codigo}`); }),
+  ]);
   const guardar = async (win, nombre) => {
     try {
       const img = await capturarSeguro(win);
@@ -60,6 +65,9 @@ async function capturar({ ventanaPrincipal, ventanaDescanso, abrirDescanso }) {
       console.error(`[captura] ${nombre} falló:`, err.message); // sigue con las demás
     }
   };
+
+  // Red de seguridad: pase lo que pase, la captura acaba.
+  setTimeout(() => { console.error('[captura] tiempo agotado'); app.exit(1); }, 120_000).unref();
 
   try {
     await esperar(700);

@@ -36,4 +36,4 @@ http.createServer((pet, res) => {
     res.writeHead(200, { 'Content-Type': TIPOS[path.extname(archivo)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(datos);
   });
-}).listen(PUERTO, '127.0.0.1', () => console.log(`Web de Descansa la Vista en http://localhost:${PUERTO}`));
+}).listen(PUERTO, '127.0.0.1', () => console.log(`Web de Ulu en http://localhost:${PUERTO}`));
