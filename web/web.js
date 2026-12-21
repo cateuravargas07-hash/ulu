@@ -39,8 +39,23 @@ function formatear(segundos) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
+// La página entera es una piscina: sube con el scroll y cambia de color
+// igual que Ulu (azul → lila → coral). Arriba ya asoma un poco de agua.
+const agua = $('#agua');
+const NIVEL_MINIMO = 0.04;
+
+function llenarPagina() {
+  const recorrido = document.documentElement.scrollHeight - innerHeight;
+  const p = recorrido > 0 ? limitar(scrollY / recorrido, 0, 1) : 1;
+  const nivel = NIVEL_MINIMO + (1 - NIVEL_MINIMO) * p;
+  agua.style.setProperty('--nivel', `${(nivel * 100).toFixed(2)}vh`);
+  // Buho.color cambia en su último 30 %: aquí se reparte por toda la página.
+  agua.style.setProperty('--agua', Buho.color(0.7 + 0.3 * p));
+}
+
 function alHacerScroll() {
   $('.nav').classList.toggle('con-borde', scrollY > 8);
+  llenarPagina();
 
   const caja = como.getBoundingClientRect();
   const p = limitar((innerHeight / 2 - caja.top) / caja.height, 0, 1);
