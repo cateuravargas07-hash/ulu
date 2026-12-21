@@ -111,9 +111,21 @@ if (REPO) {
     })
     .catch(() => {});
 } else {
+  // Demo local (npm run web): descarga lo último de `npm run empaquetar`, si existe.
+  const LOCAL = { setup: '/descargas/Ulu-Setup.exe', portable: '/descargas/Ulu-Portable.zip' };
+  let hayLocal = false;
+  fetch(LOCAL.setup, { method: 'HEAD' })
+    .then((r) => {
+      if (!r.ok) return;
+      hayLocal = true;
+      for (const a of document.querySelectorAll('a[href="#descargar"].boton-principal, #btn-descargar')) a.href = LOCAL.setup;
+      $('#btn-portable').href = LOCAL.portable;
+    })
+    .catch(() => {});
   for (const boton of [$('#btn-descargar'), $('#btn-portable')]) {
     boton.addEventListener('click', (ev) => {
-      ev.preventDefault(); // demo local: todavía no hay repositorio
+      if (hayLocal) return; // el navegador descarga el archivo
+      ev.preventDefault();
       $('#aviso-demo').hidden = false;
     });
   }
