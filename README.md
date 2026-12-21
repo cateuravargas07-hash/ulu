@@ -4,12 +4,23 @@ Ulu es un búho que vive en la bandeja de Windows y te avisa para descansar la v
 **20-20-20**: cada 20 minutos, mira algo a más de 6 metros durante 20 segundos.
 Es la pauta habitual de los oftalmólogos; la evidencia es modesta, pero no cuesta nada.
 
-## Uso
+Gratis, sin cuenta, sin anuncios y sin conexión a internet: todo se queda en tu PC.
 
+## Instalar
+
+1. Descarga **`Ulu-Setup.exe`** de la [última versión](../../releases/latest).
+2. Ábrelo. Se instala solo para tu usuario, sin pedir permisos de administrador, y Ulu se abre al acabar.
+3. Como el instalador no está firmado, Windows puede mostrar **«Windows protegió su PC»**: pulsa **Más información → Ejecutar de todas formas**.
+
+Requisitos: Windows 10 u 11 de 64 bits. Para comprobar que la descarga está intacta, compara su huella con `SHA256SUMS.txt` de la misma versión:
+
+```powershell
+Get-FileHash .\Ulu-Setup.exe
 ```
-npm install
-npm start
-```
+
+Para desinstalarla: Configuración → Aplicaciones → Ulu → Desinstalar. Tus ajustes se conservan en `%APPDATA%\Ulu`.
+
+## Cómo funciona
 
 - Vive en la bandeja (el búho azul). **Clic** en el búho abre o cierra el panel; **clic derecho** → **Salir** para cerrarla del todo.
 - **Tamaño**: *Compacta* es un panel pegado al icono de la bandeja que se esconde al hacer clic fuera, como los de Windows. *Pantalla completa* ocupa el monitor. Se cambia en Ajustes o con el botón de las cuatro esquinas.
@@ -25,8 +36,23 @@ Los ajustes y las estadísticas (60 días) se guardan en `%APPDATA%\Ulu`. Si vie
 
 ## Desarrollo
 
-- `npm test`: temporizador, ajustes, historial, sugerencias, «no molestar» y dibujo del búho.
+```
+npm install
+npm start
+```
+
+- `npm test`: temporizador, ajustes, historial, sugerencias, «no molestar», migración y dibujo del búho.
 - `VISTA_CAPTURA=<carpeta>`: recorre todas las pantallas con una semana de datos de ejemplo, guarda un PNG de cada una y se cierra (usa datos temporales y no toca el arranque con Windows). Con `VISTA_CAPTURA_SALTOS=1` los datos tienen muchos saltados, para ver la sugerencia.
-- `npm run empaquetar`: pasa los tests, dibuja el icono (`build/icono.ico`) y crea `release/Ulu-<versión>-Setup.exe`. Instala solo para tu usuario, sin pedir administrador, con accesos directos en el menú Inicio y el escritorio, y abre la app al acabar. Al desinstalar quita el arranque con Windows pero conserva tus ajustes. No está firmado, así que SmartScreen avisará la primera vez. El `.exe` es el de Electron sin tocar (sin asar ni edición de recursos) para que Smart App Control no lo bloquee.
-- `npm run web`: la web de descarga en http://localhost:4321.
+- `npm run empaquetar`: pasa los tests, dibuja el icono (`build/icono.ico`) y deja en `release/` el instalador `Ulu-Setup.exe`, su huella `SHA256SUMS.txt` y las notas `NOTAS.md` (de `CHANGELOG.md`). El `.exe` es el de Electron sin tocar (sin asar ni edición de recursos) para que Smart App Control no lo bloquee.
+- `npm run web`: la web de descarga en http://localhost:4321. Para enlazarla con las releases, pon el repositorio en `REPO` de `web/web.js`.
 - Si lanzas Electron desde la terminal de VS Code, quita antes `ELECTRON_RUN_AS_NODE`, que la mete VS Code y hace que Electron arranque como Node.
+
+### Publicar una versión
+
+1. Sube `version` en `package.json` y añade su sección (`## 1.2.0`) en `CHANGELOG.md`.
+2. Haz commit, crea la etiqueta y súbela:
+   ```
+   git tag v1.2.0
+   git push origin main v1.2.0
+   ```
+3. GitHub Actions (`.github/workflows/publicar.yml`) pasa los tests, construye el instalador en Windows y crea la release con `Ulu-Setup.exe`, `SHA256SUMS.txt` y las notas. Si la etiqueta no coincide con `package.json`, falla sin publicar nada.

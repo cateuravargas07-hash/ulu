@@ -3,7 +3,10 @@
 // Construye el instalador de Windows (x64) en local.
 //
 // Uso:  npm run empaquetar
-// Sale: release/Ulu-<versión>-Setup.exe   (release/ no va a git)
+// Sale, en release/ (no va a git):
+//   Ulu-Setup.exe   el instalador (nombre fijo: así .../releases/latest/download/Ulu-Setup.exe siempre funciona)
+//   SHA256SUMS.txt  su huella, para comprobar que la descarga no se ha alterado
+//   NOTAS.md        las novedades de esta versión, sacadas de CHANGELOG.md (texto de la release de GitHub)
 //
 // El instalador:
 //  - instala solo para el usuario (%LOCALAPPDATA%\Programs), sin pedir administrador, y abre la app al acabar;
@@ -15,6 +18,7 @@
 // (signAndEditExecutable: false), porque Smart App Control bloquea un .exe editado que no conoce.
 
 const { execFileSync } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -23,12 +27,27 @@ const SALIDA = path.join(RAIZ, 'release');
 const ICONO = path.join(RAIZ, 'build', 'icono.ico');
 const NSH = path.join(RAIZ, 'build', 'instalador.nsh');
 const ELECTRON_DIST = path.join(RAIZ, 'node_modules', 'electron', 'dist');
+const CHANGELOG = path.join(RAIZ, 'CHANGELOG.md');
+
+/** La sección de CHANGELOG.md de esta versión (sin su título), o error si no existe: no se publica sin notas. */
+function notasDeVersion(version) {
+  const texto = fs.readFileSync(CHANGELOG, 'utf8');
+  const inicio = texto.indexOf(`## ${version}\n`);
+  if (inicio < 0) throw new Error(`CHANGELOG.md no tiene la sección "## ${version}"`);
+  const cuerpo = texto.slice(inicio).split('\n').slice(1).join('\n');
+  const fin = cuerpo.search(/^## /m);
+  return (fin < 0 ? cuerpo : cuerpo.slice(0, fin)).trim() + '\n';
+}
 
 async function main() {
   if (process.platform !== 'win32') throw new Error('El instalador de Windows se construye en Windows.');
   const pkg = require(path.join(RAIZ, 'package.json'));
   const versionElectron = require(path.join(RAIZ, 'node_modules', 'electron', 'package.json')).version;
   if (!fs.existsSync(path.join(ELECTRON_DIST, 'electron.exe'))) throw new Error('Falta electron.exe: ejecuta npm install.');
+  // En GitHub Actions la etiqueta (v1.1.0) tiene que coincidir con package.json.
+  const etiqueta = process.env.GITHUB_REF_TYPE === 'tag' ? process.env.GITHUB_REF_NAME : null;
+  if (etiqueta && etiqueta !== `v${pkg.version}`) throw new Error(`La etiqueta ${etiqueta} no coincide con la versión ${pkg.version}`);
+  const notas = notasDeVersion(pkg.version);
 
   // 1. Tests: no se empaqueta nada roto.
   console.log('Tests…');
@@ -73,7 +92,7 @@ async function main() {
         forceCodeSigning: false,
       },
       nsis: {
-        artifactName: 'Ulu-${version}-Setup.${ext}',
+        artifactName: 'Ulu-Setup.${ext}',
         oneClick: true,
         perMachine: false,
         runAfterFinish: true,
@@ -89,10 +108,15 @@ async function main() {
     },
   });
 
-  console.log('\nListo:');
-  for (const f of archivos) {
-    if (f.endsWith('.exe')) console.log(`  ${path.relative(RAIZ, f)}  (${(fs.statSync(f).size / 1048576).toFixed(1)} MB)`);
-  }
+  const instalador = archivos.find((f) => f.endsWith('.exe'));
+  const huella = crypto.createHash('sha256').update(fs.readFileSync(instalador)).digest('hex');
+  fs.writeFileSync(path.join(SALIDA, 'SHA256SUMS.txt'), `${huella}  ${path.basename(instalador)}\n`);
+  fs.writeFileSync(path.join(SALIDA, 'NOTAS.md'), notas);
+
+  console.log(`\nListo (Ulu ${pkg.version}):`);
+  console.log(`  ${path.relative(RAIZ, instalador)}  (${(fs.statSync(instalador).size / 1048576).toFixed(1)} MB)`);
+  console.log(`  release${path.sep}SHA256SUMS.txt  ${huella}`);
+  console.log(`  release${path.sep}NOTAS.md`);
 }
 
 main().catch((err) => {

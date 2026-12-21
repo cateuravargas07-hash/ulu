@@ -1,0 +1,38 @@
+# Publica una versión de Ulu en GitHub Releases.
+#
+# Cómo: sube la versión en package.json, añade su sección en CHANGELOG.md y empuja una etiqueta:
+#   git tag v1.1.0 && git push origin v1.1.0
+# Este flujo pasa los tests, construye el instalador en Windows y crea la release con
+# Ulu-Setup.exe, SHA256SUMS.txt y las notas de CHANGELOG.md.
+name: Publicar versión
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # para crear la release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Tests + icono + instalador (comprueba también que la etiqueta coincide con package.json)
+      - run: npm run empaquetar
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Ulu ${{ github.ref_name }}
+          body_path: release/NOTAS.md
+          files: |
+            release/Ulu-Setup.exe
+            release/SHA256SUMS.txt

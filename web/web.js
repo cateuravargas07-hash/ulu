@@ -93,10 +93,27 @@ if (!esWindows && plataforma) {
   const nombre = clave ? nombres[clave] : 'este sistema';
   $('#descargar-info').textContent = `Estás en ${nombre}: de momento solo hay versión para Windows 10 y 11.`;
 }
-$('#btn-descargar').addEventListener('click', (ev) => {
-  ev.preventDefault(); // demo local: todavía no hay instalador
-  $('#aviso-demo').hidden = false;
-});
+// Repositorio de GitHub donde se publican las versiones ("usuario/repo"), o null mientras no exista.
+// Con él, el botón descarga siempre la última versión (el instalador se llama siempre Ulu-Setup.exe).
+const REPO = null;
+
+if (REPO) {
+  for (const a of document.querySelectorAll('a[href="#descargar"].boton-principal, #btn-descargar')) {
+    a.href = `https://github.com/${REPO}/releases/latest/download/Ulu-Setup.exe`;
+  }
+  // El número de versión, de la última release (si GitHub no responde, se queda el texto de serie).
+  fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((r) => {
+      if (r?.tag_name && esWindows) $('#descargar-info').textContent = `Versión ${r.tag_name.replace(/^v/, '')} · Windows 10 y 11 · gratis`;
+    })
+    .catch(() => {});
+} else {
+  $('#btn-descargar').addEventListener('click', (ev) => {
+    ev.preventDefault(); // demo local: todavía no hay repositorio
+    $('#aviso-demo').hidden = false;
+  });
+}
 
 // ---------- Descanso de prueba (igual que en la app) ----------
 
