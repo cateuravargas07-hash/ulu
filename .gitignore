@@ -2,3 +2,4 @@ node_modules/
 *.tmp
 release/
 build/icono.ico
+sitio-web/

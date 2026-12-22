@@ -11,6 +11,7 @@ on:
     paths:
       - 'web/**'
       - 'src/renderer/buho.js'
+      - 'scripts/sitio-web.js'
       - '.github/workflows/web.yml'
   workflow_dispatch:
 
@@ -41,16 +42,9 @@ jobs:
       # Solo hace falta la fuente: sin scripts, así no se descarga Electron.
       - run: npm ci --ignore-scripts
 
+      # El mismo montaje que `npm run web:surge` (scripts/sitio-web.js)
       - name: Montar la web
-        run: |
-          mkdir _site
-          cp web/index.html web/estilo.css web/web.js _site/
-          cp -r web/capturas _site/
-          cp src/renderer/buho.js _site/
-          FUENTE=node_modules/@fontsource-variable/nunito
-          cp $FUENTE/files/nunito-latin-wght-normal.woff2 _site/nunito.woff2
-          cp $FUENTE/LICENSE _site/nunito-LICENSE.txt
-          ls -la _site
+        run: node scripts/sitio-web.js _site
 
       - uses: actions/upload-pages-artifact@v3
 

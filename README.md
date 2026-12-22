@@ -6,7 +6,7 @@ Es la pauta habitual de los oftalmólogos; la evidencia es modesta, pero no cues
 
 Gratis, sin cuenta, sin anuncios y sin conexión a internet: todo se queda en tu PC.
 
-**Web:** https://cateuravargas07-hash.github.io/ulu/ (con un descanso de prueba de 20 segundos)
+**Web:** https://cateuravargas07-hash.github.io/ulu/ o https://ulu.surge.sh (con un descanso de prueba de 20 segundos)
 
 ## Instalar
 
@@ -82,7 +82,7 @@ npm start
 - `npm test`: temporizador, ajustes, historial, sugerencias, «no molestar», migración y dibujo del búho.
 - `VISTA_CAPTURA=<carpeta>`: recorre todas las pantallas con una semana de datos de ejemplo, guarda un PNG de cada una y se cierra (usa datos temporales y no toca el arranque con Windows). Con `VISTA_CAPTURA_SALTOS=1` los datos tienen muchos saltados, para ver la sugerencia.
 - `npm run empaquetar`: pasa los tests, dibuja el icono (`build/icono.ico`) y deja en `release/` lo del sistema en el que lo ejecutas: en Windows el instalador `Ulu-Setup.exe` y la versión portable `Ulu-Portable.zip`; en Linux `Ulu-Linux-x86_64.AppImage`. Además, sus huellas `SHA256SUMS.txt` y las notas `NOTAS.md` (de `CHANGELOG.md`). El `.exe` es el de Electron sin tocar (sin asar ni edición de recursos) para que Smart App Control no lo bloquee.
-- `npm run web`: la web de descarga en http://localhost:4321. Al subir cambios de `web/` a `main`, `.github/workflows/web.yml` la publica en GitHub Pages. Para enlazarla con las releases, pon el repositorio en `REPO` de `web/web.js`.
+- `npm run web`: la web de descarga en http://localhost:4321. Al subir cambios de `web/` a `main`, `.github/workflows/web.yml` la publica en GitHub Pages. La copia de Surge se actualiza a mano con `npm run web:surge`. Para enlazarla con las releases, pon el repositorio en `REPO` de `web/web.js`.
 - Si lanzas Electron desde la terminal de VS Code, quita antes `ELECTRON_RUN_AS_NODE`, que la mete VS Code y hace que Electron arranque como Node.
 
 ### Publicar una versión

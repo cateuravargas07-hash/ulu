@@ -12,6 +12,7 @@
     "start": "electron .",
     "test": "node --test tests/*.test.js",
     "web": "node web/servir.js",
+    "web:surge": "node scripts/sitio-web.js && surge sitio-web ulu.surge.sh",
     "empaquetar": "node scripts/empaquetar.js"
   },
   "devDependencies": {
