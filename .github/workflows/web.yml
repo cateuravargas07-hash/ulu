@@ -1,0 +1,58 @@
+# Publica la web de descarga (web/) en GitHub Pages: https://cateuravargas07-hash.github.io/ulu/
+#
+# Se lanza sola cuando cambia la web o el dibujo del búho, y a mano desde la pestaña Actions.
+# Junta lo mismo que sirve `npm run web` en local: web/, el búho de la app (src/renderer/buho.js)
+# y la fuente Nunito con su licencia (SIL OFL: la licencia tiene que ir junto a la fuente).
+name: Publicar web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'src/renderer/buho.js'
+      - '.github/workflows/web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una sola publicación a la vez; la más nueva gana.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Solo hace falta la fuente: sin scripts, así no se descarga Electron.
+      - run: npm ci --ignore-scripts
+
+      - name: Montar la web
+        run: |
+          mkdir _site
+          cp web/index.html web/estilo.css web/web.js _site/
+          cp -r web/capturas _site/
+          cp src/renderer/buho.js _site/
+          FUENTE=node_modules/@fontsource-variable/nunito
+          cp $FUENTE/files/nunito-latin-wght-normal.woff2 _site/nunito.woff2
+          cp $FUENTE/LICENSE _site/nunito-LICENSE.txt
+          ls -la _site
+
+      - uses: actions/upload-pages-artifact@v3
+
+      - id: despliegue
+        uses: actions/deploy-pages@v4
