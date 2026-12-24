@@ -16,6 +16,8 @@ const ARCHIVOS = [
   [path.join(RAIZ, 'web', 'estilo.css'), 'estilo.css'],
   [path.join(RAIZ, 'web', 'web.js'), 'web.js'],
   [path.join(RAIZ, 'web', 'capturas'), 'capturas'],
+  [path.join(RAIZ, 'web', 'compartir'), 'compartir'],
+  [path.join(RAIZ, 'web', 'icono.png'), 'icono.png'],
   [path.join(RAIZ, 'src', 'renderer', 'buho.js'), 'buho.js'],
   [path.join(FUENTE, 'files', 'nunito-latin-wght-normal.woff2'), 'nunito.woff2'],
   [path.join(FUENTE, 'LICENSE'), 'nunito-LICENSE.txt'],

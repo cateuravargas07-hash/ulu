@@ -4,7 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ulu · descansa la vista</title>
-  <meta name="description" content="App gratuita para Windows que te avisa cada 20 minutos para descansar la vista (regla 20-20-20). Sin cuenta, sin internet.">
+  <meta name="description" content="Ulu, el búho que te avisa cada 20 minutos para descansar la vista (regla 20-20-20). Gratis para Windows y Linux (beta), sin cuenta y sin internet.">
+  <link rel="icon" type="image/png" href="icono.png">
+  <link rel="apple-touch-icon" href="icono.png">
+  <!-- Vista previa al compartir el enlace (WhatsApp, Telegram, redes): las rutas tienen que ser absolutas -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ulu">
+  <meta property="og:url" content="https://ulu.surge.sh/">
+  <meta property="og:title" content="Ulu · el búho que te avisa para descansar la vista">
+  <meta property="og:description" content="Cada 20 minutos, 20 segundos mirando lejos. Gratis para Windows y Linux (beta).">
+  <meta property="og:image" content="https://ulu.surge.sh/compartir/vista-previa.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ulu, el búho azul, con el texto «El búho que te avisa para descansar la vista»">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -33,6 +47,7 @@
       <div class="acciones">
         <a class="boton boton-principal" href="#descargar">Descargar para Windows</a>
         <button class="boton boton-suave" data-probar>Pruébalo ahora · 20 s</button>
+        <button class="boton boton-suave" data-compartir><svg class="icono-compartir" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Compartir</button>
       </div>
     </div>
     <div class="portada-buho" id="portada-buho" aria-hidden="true"></div>
@@ -154,6 +169,7 @@
     <p class="descargar-info" id="descargar-info">Versión 1.1 · Windows 10 y 11 · gratis</p>
     <p class="descargar-portable" id="descargar-portable">¿Windows no te deja abrir el instalador? <a id="btn-portable" href="#descargar">Descarga la versión portable</a> (.zip, sin instalar).</p>
     <p class="descargar-portable" id="otro-sistema"></p>
+    <button class="boton boton-compartir" data-compartir><svg class="icono-compartir" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Compártelo en tu estado</button>
     <p class="aviso-demo" id="aviso-demo" hidden>Esto es una demo local y aún no hay instalador: ejecuta <code>npm run empaquetar</code>.</p>
   </section>
 
@@ -176,6 +192,19 @@
   </div>
 
   <!-- Aviso tras 20 minutos en la página -->
+  <!-- Compartir: si el navegador no tiene menú de compartir nativo (casi todos los de PC) -->
+  <dialog class="compartir" id="compartir">
+    <button class="compartir-cerrar" id="compartir-cerrar" aria-label="Cerrar">×</button>
+    <img class="compartir-imagen" src="compartir/estado.png" alt="Imagen de Ulu para tu estado: el búho azul y sus funciones" width="1080" height="1920" loading="lazy">
+    <div class="compartir-opciones">
+      <h2>Comparte Ulu</h2>
+      <p>Para tu estado de WhatsApp: descarga la imagen y súbela desde el móvil. O manda el enlace a quien quieras.</p>
+      <a class="boton boton-principal" id="compartir-whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <a class="boton boton-suave" href="compartir/estado.png" download="ulu-estado.png">Descargar imagen para tu estado</a>
+      <button class="boton boton-suave" id="compartir-copiar">Copiar enlace</button>
+    </div>
+  </dialog>
+
   <div class="tostada" id="tostada" hidden>
     <span class="tostada-buho" id="tostada-buho"></span>
     <p>Llevas 20 minutos aquí. ¿Miramos algo lejos?</p>

@@ -74,6 +74,29 @@ section { padding: 96px max(24px, calc(50vw - var(--ancho) / 2)); }
 .boton-suave { background: var(--azul-claro); color: var(--azul-oscuro); }
 .boton-suave:hover { background: #D3ECF7; }
 .boton-grande { padding: 20px 40px; font-size: 20px; }
+.icono-compartir { width: 18px; height: 18px; margin-right: 8px; fill: currentColor; }
+.boton-compartir { margin-top: 18px; background: #25D366; color: #fff; box-shadow: 0 6px 18px rgba(37, 211, 102, .25); }
+.boton-compartir:hover { background: #1FBE5B; }
+
+/* ---------- Compartir (panel para navegadores sin menú nativo) ---------- */
+
+.compartir {
+  margin: auto;
+  max-width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 28px;
+  border: none;
+  border-radius: 28px;
+  color: var(--tinta);
+  box-shadow: 0 24px 60px rgba(47, 55, 70, .25);
+}
+.compartir[open] { display: flex; gap: 28px; align-items: center; }
+.compartir::backdrop { background: rgba(47, 55, 70, .45); }
+.compartir-imagen { width: 200px; height: auto; border-radius: 18px; box-shadow: 0 6px 20px rgba(47, 55, 70, .12); }
+.compartir-opciones { display: flex; flex-direction: column; gap: 10px; }
+.compartir-opciones h2 { font-size: 28px; font-weight: 900; }
+.compartir-opciones p { margin-bottom: 8px; color: var(--tinta-suave); font-weight: 600; }
+.compartir-cerrar { position: absolute; top: 12px; right: 16px; font-size: 28px; color: var(--tinta-suave); }
 
 /* ---------- Navegación ---------- */
 
@@ -366,6 +389,9 @@ details p { padding: 0 4px 22px; color: var(--tinta-suave); font-weight: 600; fo
 /* ---------- Pantallas estrechas ---------- */
 
 @media (max-width: 860px) {
+  .compartir[open] { flex-direction: column; }
+  .compartir-imagen { width: 140px; }
+  .compartir-opciones { text-align: center; }
   section { padding-top: 64px; padding-bottom: 64px; }
   .nav nav a:not(.nav-boton) { display: none; }
   .portada { grid-template-columns: 1fr; text-align: center; min-height: 0; }

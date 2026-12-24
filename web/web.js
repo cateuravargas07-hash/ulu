@@ -156,6 +156,54 @@ if (REPO) {
   }
 }
 
+// ---------- Compartir ----------
+// Con el menú nativo del sistema (móvil y algunos PC) se comparte la imagen para el estado con el texto y el
+// enlace: en WhatsApp sale «Mi estado» entre los destinos. Sin menú nativo, se abre un panel con WhatsApp,
+// la imagen para descargar y copiar el enlace.
+
+const WEB_PUBLICA = 'https://ulu.surge.sh';
+const TEXTO_COMPARTIR = 'Ulu, el búho que te avisa cada 20 minutos para descansar la vista. Gratis para Windows y Linux (beta):';
+const panelCompartir = $('#compartir');
+$('#compartir-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${TEXTO_COMPARTIR} ${WEB_PUBLICA}`)}`;
+
+// La imagen se pide al cargar: navigator.share solo funciona justo después del clic, y esperar a bajarla
+// entonces podría hacer que el navegador ya no lo considere un clic.
+let imagenEstado = null;
+const pedirImagen = () => {
+  imagenEstado ??= fetch('compartir/estado.png')
+    .then((r) => (r.ok ? r.blob() : null))
+    .then((b) => (b ? new File([b], 'ulu-estado.png', { type: 'image/png' }) : null))
+    .catch(() => null);
+  return imagenEstado;
+};
+if (navigator.canShare) pedirImagen();
+
+async function compartir() {
+  try {
+    const archivo = navigator.canShare ? await pedirImagen() : null;
+    const conImagen = archivo && { files: [archivo], title: 'Ulu', text: `${TEXTO_COMPARTIR} ${WEB_PUBLICA}` };
+    if (conImagen && navigator.canShare(conImagen)) return await navigator.share(conImagen);
+    if (navigator.share) return await navigator.share({ title: 'Ulu', text: TEXTO_COMPARTIR, url: WEB_PUBLICA });
+  } catch (err) {
+    if (err.name === 'AbortError') return; // ha cerrado el menú: no hacer nada más
+  }
+  panelCompartir.showModal();
+}
+
+for (const boton of document.querySelectorAll('[data-compartir]')) boton.addEventListener('click', compartir);
+$('#compartir-cerrar').addEventListener('click', () => panelCompartir.close());
+panelCompartir.addEventListener('click', (ev) => { if (ev.target === panelCompartir) panelCompartir.close(); }); // clic fuera
+$('#compartir-copiar').addEventListener('click', async (ev) => {
+  const boton = ev.currentTarget;
+  try {
+    await navigator.clipboard.writeText(WEB_PUBLICA);
+    boton.textContent = '¡Enlace copiado!';
+  } catch {
+    boton.textContent = WEB_PUBLICA; // sin permiso para el portapapeles: al menos que se vea para copiarlo a mano
+  }
+  setTimeout(() => { boton.textContent = 'Copiar enlace'; }, 2500);
+});
+
 // ---------- Descanso de prueba (igual que en la app) ----------
 
 const PREPARACION_MS = 5000;
